@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>AetherMusic — Persistent MP3 Player</title>
+
+  <!-- Apple iOS / iPadOS Web App & Safari Optimizations -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="AetherMusic" />
+  <meta name="theme-color" content="#F5F5F7" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: [
+              '-apple-system',
+              'BlinkMacSystemFont',
+              '"SF Pro Display"',
+              '"SF Pro Text"',
+              '"Helvetica Neue"',
+              'Inter',
+              'sans-serif'
+            ],
+            mono: [
+              '"SF Mono"',
+              'ui-monospace',
+              'SFMono-Regular',
+              'Menlo',
+              'Monaco',
+              'Consolas',
+              'monospace'
+            ],
+          },
+          colors: {
+            apple: {
+              bg: '#F5F5F7',
+              card: '#FFFFFF',
+              subtle: '#F2F2F7',
+              border: '#E5E5EA',
+              text: '#1D1D1F',
+              secondary: '#86868B',
+              coral: '#FA243C',
+              coralHover: '#E01E34',
+              pink: '#FF2D55',
+            }
+          },
+          boxShadow: {
+            'apple-sm': '0 2px 10px rgba(0, 0, 0, 0.03)',
+            'apple-md': '0 8px 28px rgba(0, 0, 0, 0.05)',
+            'apple-lg': '0 16px 40px rgba(0, 0, 0, 0.07)',
+            'artwork': '0 14px 30px -6px rgba(250, 36, 60, 0.28), 0 4px 12px rgba(0, 0, 0, 0.08)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      --apple-coral: #FA243C;
+      --apple-track-bg: #E5E5EA;
+    }
+
+    body {
+      background-color: #F5F5F7;
+      color: #1D1D1F;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Apple-style Frosted Glass */
+    .apple-glass {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+    }
+
+    /* iOS / macOS precision scrubber styling */
+    input[type="range"].apple-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      touch-action: none;
+      height: 24px;
+    }
+
+    input[type="range"].apple-slider::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: linear-gradient(
+        to right,
+        var(--apple-coral) 0%,
+        var(--apple-coral) var(--progress, 0%),
+        var(--apple-track-bg) var(--progress, 0%),
+        var(--apple-track-bg) 100%
+      );
+      transition: height 0.15s ease;
+    }
+
+    input[type="range"].apple-slider:hover::-webkit-slider-runnable-track,
+    input[type="range"].apple-slider:active::-webkit-slider-runnable-track {
+      height: 7px;
+    }
+
+    input[type="range"].apple-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 15px;
+      width: 15px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 0.5px solid rgba(0, 0, 0, 0.12);
+      margin-top: -5px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    input[type="range"].apple-slider:hover::-webkit-slider-thumb,
+    input[type="range"].apple-slider:active::-webkit-slider-thumb {
+      transform: scale(1.25);
+      margin-top: -4px;
+    }
+
+    /* Firefox slider support */
+    input[type="range"].apple-slider::-moz-range-track {
+      height: 5px;
+      border-radius: 9999px;
+      background: var(--apple-track-bg);
+    }
+    input[type="range"].apple-slider::-moz-range-progress {
+      height: 5px;
+      border-radius: 9999px;
+      background: var(--apple-coral);
+    }
+    input[type="range"].apple-slider::-moz-range-thumb {
+      height: 15px;
+      width: 15px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 0.5px solid rgba(0, 0, 0, 0.12);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    /* Subtle macOS scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 0, 0, 0.15);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(0, 0, 0, 0.28);
+    }
+
+    /* Apple Music Animated Equalizer Bars */
+    @keyframes appleEq {
+      0%, 100% { height: 4px; }
+      50% { height: 14px; }
+    }
+    .eq-bar {
+      width: 3px;
+      background-color: #FA243C;
+      border-radius: 9999px;
+      animation: appleEq 0.75s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.2s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.38s; }
+    .paused .eq-bar {
+      animation-play-state: paused;
+      height: 4px !important;
+    }
+
+    /* Tactile spring button feedback */
+    .spring-btn {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.15s ease, color 0.15s ease;
+    }
+    .spring-btn:active {
+      transform: scale(0.92);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-[#FA243C]/15 selection:text-[#FA243C]">
+
+  <!-- Floating Apple-Style Toast Pill Container -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none max-w-md w-full px-4"></div>
+
+  <!-- iOS-Style Alert / Confirmation Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/30 backdrop-blur-sm p-4">
+    <div class="bg-white/95 backdrop-blur-xl border border-apple-border rounded-[22px] max-w-sm w-full overflow-hidden shadow-apple-lg text-center">
+      <div class="p-6">
+        <h3 id="confirm-title" class="text-[17px] font-semibold text-apple-text tracking-tight">Confirm Action</h3>
+        <p id="confirm-message" class="text-[13px] text-apple-secondary mt-1.5 leading-relaxed">Are you sure?</p>
+      </div>
+      <div class="grid grid-cols-2 border-t border-apple-border divide-x divide-apple-border">
+        <button id="confirm-cancel" class="py-3.5 text-[15px] font-medium text-[#007AFF] hover:bg-apple-subtle active:bg-apple-border/50 transition">Cancel</button>
+        <button id="confirm-ok" class="py-3.5 text-[15px] font-semibold text-apple-coral hover:bg-rose-50 active:bg-rose-100 transition">Clear Vault</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Frosted Glass Top Bar -->
+  <header class="sticky top-0 z-30 apple-glass border-b border-apple-border/80">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <!-- Apple Music Style Squircle Icon -->
+        <div class="w-9 h-9 rounded-[11px] bg-gradient-to-b from-[#FF3B5C] to-[#FA243C] flex items-center justify-center shadow-sm">
+          <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+          </svg>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <h1 class="text-[18px] font-bold tracking-tight text-apple-text">AetherMusic</h1>
+          <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            Auto-Save On
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <!-- Live Storage Usage Pill -->
+        <div class="flex items-center gap-2 bg-apple-subtle border border-apple-border/80 px-3 py-1.5 rounded-full text-[12px]">
+          <svg class="w-3.5 h-3.5 text-apple-coral shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4" />
+          </svg>
+          <span class="hidden sm:inline text-apple-secondary">Vault:</span>
+          <span id="storage-usage-text" class="font-medium text-apple-text tabular-nums">0 MB</span>
+        </div>
+
+        <!-- GitHub Pages Hosting Info Toggle -->
+        <button id="toggle-gh-info" class="spring-btn px-3.5 py-1.5 rounded-full bg-white hover:bg-apple-subtle border border-apple-border text-[12px] font-medium text-apple-text flex items-center gap-1.5 shadow-apple-sm">
+          <svg class="w-3.5 h-3.5 text-apple-secondary" fill="currentColor" viewBox="0 0 24 24">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+          </svg>
+          <span>GitHub Pages</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Collapsible GitHub Pages Info Sheet -->
+    <div id="gh-info-banner" class="hidden border-t border-apple-border bg-white/95">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <div class="bg-apple-subtle border border-apple-border rounded-2xl p-4 flex flex-col sm:flex-row items-start gap-3.5">
+          <div class="w-9 h-9 rounded-xl bg-apple-coral/10 text-apple-coral flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="text-[13px] text-apple-secondary space-y-1 flex-1 leading-relaxed">
+            <h4 class="font-semibold text-apple-text">How Saving Works on GitHub Pages & Safari</h4>
+            <p>
+              Because <strong>GitHub Pages</strong> is static hosting, uploaded MP3s are stored directly inside your browser's local <strong>IndexedDB</strong> vault (easily holding 50+ MB) rather than committing to your repo. Your exact timestamp, playback speed, and volume save automatically every second to <strong>localStorage</strong>.
+            </p>
+            <p>
+              <span class="text-apple-text font-medium">Tip for iPhone/iPad:</span> Tap <em>Share → Add to Home Screen</em> in Safari for a full-screen app experience with lock-screen & AirPods controls.
+            </p>
+          </div>
+          <button id="close-gh-info" class="text-apple-secondary hover:text-apple-text p-1.5 rounded-full hover:bg-apple-border/60 transition self-end sm:self-start" title="Close">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Grid -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- LEFT COLUMN: Apple Music Now Playing Card (7 cols) -->
+      <section class="lg:col-span-7 bg-apple-card border border-apple-border/80 rounded-[26px] p-6 sm:p-8 shadow-apple-md flex flex-col gap-6">
+        
+        <!-- Top Status Row -->
+        <div class="flex items-center justify-between gap-2">
+          <span id="playback-status-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-wider bg-apple-subtle text-apple-secondary">
+            <span class="w-1.5 h-1.5 rounded-full bg-apple-secondary" id="status-dot"></span>
+            <span id="status-label">Ready</span>
+          </span>
+
+          <span id="restored-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-apple-coral/10 text-apple-coral">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Spot Restored
+          </span>
+        </div>
+
+        <!-- Artwork Squircle + Live Soft Frequency Wave -->
+        <div class="flex flex-col sm:flex-row items-center gap-6 py-1">
+          <div id="cover-art-box" class="w-36 h-36 sm:w-40 sm:h-40 rounded-[24px] bg-gradient-to-br from-[#FF4D6D] via-[#FA243C] to-[#C9184A] flex items-center justify-center shrink-0 shadow-artwork relative overflow-hidden transition-transform duration-500">
+            <!-- Subtle glass sheen -->
+            <div class="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-white/25 pointer-events-none"></div>
+            <svg class="w-16 h-16 text-white drop-shadow-sm" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z" />
+            </svg>
+          </div>
+
+          <div class="flex-1 min-w-0 w-full text-center sm:text-left flex flex-col justify-between gap-3">
+            <div>
+              <h2 id="now-playing-title" class="text-[22px] sm:text-[26px] font-bold text-apple-text tracking-tight leading-snug truncate">
+                Select or Upload a Track
+              </h2>
+              <p id="now-playing-artist" class="text-[15px] font-medium text-apple-coral truncate mt-0.5">
+                Browser Vault • Persistent Playback
+              </p>
+            </div>
+
+            <!-- Minimalist Apple-style Spectrum Canvas -->
+            <div class="w-full h-14 rounded-2xl bg-apple-subtle/90 border border-apple-border/60 overflow-hidden px-2 py-1.5">
+              <canvas id="visualizer-canvas" class="w-full h-full block"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Precision Timeline Scrubber -->
+        <div class="space-y-1.5 pt-1">
+          <div class="relative flex items-center">
+            <input id="seek-slider" type="range" min="0" max="100" step="0.1" value="0" class="apple-slider w-full z-10" aria-label="Seek audio position" />
+          </div>
+          <div class="flex items-center justify-between text-[12px] font-medium text-apple-secondary tabular-nums">
+            <span id="current-time-display">0:00</span>
+            <span id="saved-indicator" class="text-[11px] font-medium text-emerald-600 opacity-0 transition-opacity duration-300">✓ Spot saved</span>
+            <span id="total-time-display">0:00</span>
+          </div>
+        </div>
+
+        <!-- Primary Transport Controls -->
+        <div class="flex items-center justify-between gap-2 sm:gap-4 pt-1">
+          <!-- Shuffle & Repeat -->
+          <div class="flex items-center gap-1">
+            <button id="btn-shuffle" class="spring-btn p-2.5 rounded-full text-apple-secondary hover:text-apple-text hover:bg-apple-subtle" title="Shuffle">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+              </svg>
+            </button>
+            <button id="btn-repeat" class="spring-btn p-2.5 rounded-full text-apple-secondary hover:text-apple-text hover:bg-apple-subtle relative" title="Repeat: Off">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 1l4 4-4 4" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 13v2a4 4 0 01-4 4H3" />
+              </svg>
+              <span id="repeat-one-badge" class="hidden absolute top-1 right-1 text-[9px] font-bold bg-apple-coral text-white rounded-full w-3.5 h-3.5 flex items-center justify-center">1</span>
+            </button>
+          </div>
+
+          <!-- Center Playback Cluster -->
+          <div class="flex items-center gap-2 sm:gap-4">
+            <button id="btn-back-10" class="spring-btn p-2.5 rounded-full text-apple-secondary hover:text-apple-text hover:bg-apple-subtle" title="Back 10s">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.333 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
+              </svg>
+            </button>
+
+            <button id="btn-prev" class="spring-btn p-3 rounded-full text-apple-text hover:bg-apple-subtle" title="Previous Track">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
+              </svg>
+            </button>
+
+            <button id="btn-play-pause" class="spring-btn w-16 h-16 rounded-full bg-apple-coral hover:bg-apple-coralHover text-white flex items-center justify-center shadow-lg shadow-[#FA243C]/25" title="Play / Pause">
+              <svg id="icon-play" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <svg id="icon-pause" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+              </svg>
+            </button>
+
+            <button id="btn-next" class="spring-btn p-3 rounded-full text-apple-text hover:bg-apple-subtle" title="Next Track">
+              <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z" />
+              </svg>
+            </button>
+
+            <button id="btn-fwd-15" class="spring-btn p-2.5 rounded-full text-apple-secondary hover:text-apple-text hover:bg-apple-subtle" title="Forward 15s">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.933 12.8a1 1 0 000-1.6L6.6 7.2A1 1 0 005 8v8a1 1 0 001.6.8l5.333-4zM19.933 12.8a1 1 0 000-1.6l-5.333-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.333-4z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Playback Speed Pill -->
+          <div class="flex items-center">
+            <button id="btn-speed" class="spring-btn px-3 py-1.5 rounded-full bg-apple-subtle hover:bg-apple-border/70 text-[12px] font-semibold text-apple-text tabular-nums" title="Playback Speed">
+              1.0×
+            </button>
+          </div>
+        </div>
+
+        <!-- Volume Control Footer -->
+        <div class="pt-4 border-t border-apple-border/80 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3 w-full sm:w-64">
+            <button id="btn-mute" class="spring-btn p-1.5 rounded-full text-apple-secondary hover:text-apple-text" title="Mute / Unmute">
+              <svg id="icon-vol-high" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" />
+              </svg>
+              <svg id="icon-vol-mute" class="w-5 h-5 hidden text-apple-coral" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z" />
+              </svg>
+            </button>
+            <input id="volume-slider" type="range" min="0" max="1" step="0.01" value="0.85" class="apple-slider flex-1" aria-label="Volume" />
+            <span id="volume-label" class="text-[12px] font-medium text-apple-secondary tabular-nums w-9 text-right">85%</span>
+          </div>
+
+          <div class="hidden sm:flex items-center gap-3 text-[11px] text-apple-secondary">
+            <span><kbd class="px-1.5 py-0.5 rounded-md bg-apple-subtle border border-apple-border font-mono text-apple-text">Space</kbd> Play</span>
+            <span><kbd class="px-1.5 py-0.5 rounded-md bg-apple-subtle border border-apple-border font-mono text-apple-text">←/→</kbd> Seek</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Upload Card & Saved Library (5 cols) -->
+      <section class="lg:col-span-5 flex flex-col gap-6">
+        
+        <!-- Clean White Drag & Drop Upload Card -->
+        <div id="drop-zone" class="group bg-apple-card border-2 border-dashed border-apple-border hover:border-apple-coral rounded-[24px] p-6 text-center transition-all cursor-pointer shadow-apple-sm">
+          <input id="file-input" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac,.aac" multiple class="hidden" />
+          <div class="w-12 h-12 rounded-2xl bg-apple-coral/10 text-apple-coral group-hover:scale-105 transition-transform mx-auto flex items-center justify-center mb-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1" />
+            </svg>
+          </div>
+          <h3 class="text-[15px] font-semibold text-apple-text">Add MP3s to Browser Vault</h3>
+          <p class="text-[12px] text-apple-secondary mt-1 max-w-xs mx-auto leading-relaxed">
+            Drag & drop or tap to choose audio files. Saved locally in IndexedDB so they stay ready even after you quit the browser.
+          </p>
+          <div class="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-apple-subtle group-hover:bg-apple-coral group-hover:text-white text-[12px] font-semibold text-apple-coral transition">
+            <span>Browse Files</span>
+          </div>
+        </div>
+
+        <!-- Saved Library Card -->
+        <div class="bg-apple-card border border-apple-border/80 rounded-[24px] p-5 sm:p-6 flex flex-col gap-4 shadow-apple-md">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <h3 class="text-[17px] font-bold text-apple-text tracking-tight">Library</h3>
+              <span id="track-count-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-apple-subtle text-apple-secondary tabular-nums">0</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <button id="btn-add-demo" class="spring-btn px-3 py-1.5 rounded-full bg-apple-subtle hover:bg-apple-border/70 text-[12px] font-medium text-apple-text" title="Add built-in ambient demo track">
+                + Demo
+              </button>
+              <button id="btn-clear-all" class="spring-btn px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-[12px] font-medium text-apple-coral" title="Delete all saved tracks">
+                Clear Vault
+              </button>
+            </div>
+          </div>
+
+          <!-- Apple-Style Search Pill -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-apple-secondary absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input id="search-input" type="search" placeholder="Search saved tracks" class="w-full bg-apple-subtle focus:bg-white border border-transparent focus:border-apple-coral/40 rounded-xl pl-9 pr-4 py-2 text-[13px] text-apple-text placeholder-apple-secondary outline-none transition" />
+          </div>
+
+          <!-- Playlist Rows -->
+          <div id="playlist-container" class="flex flex-col divide-y divide-apple-border/60 max-h-[380px] overflow-y-auto pr-0.5">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <!-- HTML5 Audio Element with playsinline for iOS Safari -->
+  <audio id="audio-player" crossorigin="anonymous" preload="metadata" playsinline></audio>
+
+  <script>
+    /**
+     * ============================================================================
+     * AetherMusic - Apple-Inspired Persistent Static-Hosted MP3 Player
+     * Architecture:
+     * 1. IndexedDB ("AetherAudioVault") persists uploaded binary audio blobs (50+ MB)
+     *    across browser restarts and page reloads on GitHub Pages.
+     * 2. localStorage ("aether_playback_state_v1") continuously saves the active
+     *    track ID, exact currentTime, volume, speed, shuffle, and repeat mode.
+     * 3. Media Session API integrates with iOS Lock Screen, Control Center,
+     *    Dynamic Island, AirPods, and macOS media keys.
+     * ============================================================================
+     */
+
+    // Optional: Add MP3 files directly to your GitHub repo folder and list them here
+    // so every visitor gets pre-loaded tracks automatically:
+    const STATIC_REPO_TRACKS = [
+      // { id: 'repo-1', title: 'Track Title', artist: 'Artist Name', url: './audio/song.mp3' }
+    ];
+
+    const DB_NAME = 'AetherAudioVault';
+    const DB_VERSION = 1;
+    const STORE_TRACKS = 'tracks';
+    const STATE_KEY = 'aether_playback_state_v1';
+
+    // Application State
+    let db = null;
+    let tracks = [];
+    let currentTrackId = null;
+    let currentObjectUrl = null;
+    let isShuffle = false;
+    let repeatMode = 'off'; // 'off' | 'all' | 'one'
+    const playbackSpeeds = [0.75, 1.0, 1.25, 1.5, 2.0];
+    let speedIndex = 1;
+    let lastSavedTimestamp = 0;
+    let pendingSeekTime = null;
+
+    // Web Audio API Visualizer Nodes
+    let audioCtx = null;
+    let analyser = null;
+    let sourceNode = null;
+    let isVisualizerConnected = false;
+
+    // DOM Elements
+    const audio = document.getElementById('audio-player');
+    const playPauseBtn = document.getElementById('btn-play-pause');
+    const iconPlay = document.getElementById('icon-play');
+    const iconPause = document.getElementById('icon-pause');
+    const seekSlider = document.getElementById('seek-slider');
+    const currentTimeDisplay = document.getElementById('current-time-display');
+    const totalTimeDisplay = document.getElementById('total-time-display');
+    const savedIndicator = document.getElementById('saved-indicator');
+    const volumeSlider = document.getElementById('volume-slider');
+    const volumeLabel = document.getElementById('volume-label');
+    const btnMute = document.getElementById('btn-mute');
+    const iconVolHigh = document.getElementById('icon-vol-high');
+    const iconVolMute = document.getElementById('icon-vol-mute');
+    const btnSpeed = document.getElementById('btn-speed');
+    const btnShuffle = document.getElementById('btn-shuffle');
+    const btnRepeat = document.getElementById('btn-repeat');
+    const repeatOneBadge = document.getElementById('repeat-one-badge');
+    const playlistContainer = document.getElementById('playlist-container');
+    const trackCountBadge = document.getElementById('track-count-badge');
+    const searchInput = document.getElementById('search-input');
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+    const nowPlayingTitle = document.getElementById('now-playing-title');
+    const nowPlayingArtist = document.getElementById('now-playing-artist');
+    const coverArtBox = document.getElementById('cover-art-box');
+    const statusDot = document.getElementById('status-dot');
+    const statusLabel = document.getElementById('status-label');
+    const restoredBadge = document.getElementById('restored-badge');
+    const canvas = document.getElementById('visualizer-canvas');
+    const canvasCtx = canvas.getContext('2d');
+
+    // ============================================================================
+    // 1. UI HELPERS (Apple-Style Floating Pill Toasts & Confirmation Sheet)
+    // ============================================================================
+    function setSliderFill(sliderEl) {
+      const min = parseFloat(sliderEl.min) || 0;
+      const max = parseFloat(sliderEl.max) || 100;
+      const val = parseFloat(sliderEl.value) || 0;
+      const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+      sliderEl.style.setProperty('--progress', `${Math.min(100, Math.max(0, pct))}%`);
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const dotColors = {
+        info: 'bg-[#007AFF]',
+        success: 'bg-emerald-500',
+        warning: 'bg-amber-500',
+        error: 'bg-[#FA243C]'
+      };
+      toast.className = 'pointer-events-auto bg-white/95 backdrop-blur-xl border border-apple-border px-4 py-2.5 rounded-full shadow-apple-lg text-[13px] font-medium text-apple-text flex items-center gap-2.5 transition-all duration-300 translate-y-3 opacity-0';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0 ${dotColors[type] || dotColors.info}"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-3', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function customConfirm(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          resolve(result);
+        };
+
+        document.getElementById('confirm-ok').onclick = () => cleanup(true);
+        document.getElementById('confirm-cancel').onclick = () => cleanup(false);
+      });
+    }
+
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+      const hrs = Math.floor(seconds / 3600);
+      const mins = Math.floor((seconds % 3600) / 60);
+      const secs = Math.floor(seconds % 60);
+      if (hrs > 0) {
+        return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+      return `${mins}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes) return '0 MB';
+      const mb = bytes / (1024 * 1024);
+      if (mb < 1) {
+        return `${(bytes / 1024).toFixed(0)} KB`;
+      }
+      if (mb >= 1024) {
+        return `${(mb / 1024).toFixed(2)} GB`;
+      }
+      return `${mb.toFixed(1)} MB`;
+    }
+
+    // ============================================================================
+    // 2. INDEXEDDB VAULT (Persists Uploaded MP3 Blobs Across Restarts)
+    // ============================================================================
+    function initDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+        request.onupgradeneeded = (event) => {
+          const database = event.target.result;
+          if (!database.objectStoreNames.contains(STORE_TRACKS)) {
+            const store = database.createObjectStore(STORE_TRACKS, { keyPath: 'id' });
+            store.createIndex('addedAt', 'addedAt', { unique: false });
+          }
+        };
+
+        request.onsuccess = (event) => {
+          db = event.target.result;
+          resolve(db);
+        };
+
+        request.onerror = (event) => reject(event.target.error);
+      });
+    }
+
+    function saveTrackToDB(trackRecord) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_TRACKS], 'readwrite');
+        const store = tx.objectStore(STORE_TRACKS);
+        const req = store.put(trackRecord);
+        req.onsuccess = () => resolve(trackRecord);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function getAllTracksFromDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_TRACKS], 'readonly');
+        const store = tx.objectStore(STORE_TRACKS);
+        const req = store.getAll();
+        req.onsuccess = () => {
+          const sorted = (req.result || []).sort((a, b) => a.addedAt - b.addedAt);
+          resolve(sorted);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function getTrackBlobFromDB(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_TRACKS], 'readonly');
+        const store = tx.objectStore(STORE_TRACKS);
+        const req = store.get(id);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function deleteTrackFromDB(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_TRACKS], 'readwrite');
+        const store = tx.objectStore(STORE_TRACKS);
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function clearAllTracksFromDB() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction([STORE_TRACKS], 'readwrite');
+        const store = tx.objectStore(STORE_TRACKS);
+        const req = store.clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function updateStorageQuotaUI() {
+      const storageTextEl = document.getElementById('storage-usage-text');
+      const totalTrackBytes = tracks.reduce((acc, t) => acc + (t.size || 0), 0);
+      try {
+        if (navigator.storage && navigator.storage.estimate) {
+          const { usage = 0, quota = 0 } = await navigator.storage.estimate();
+          const effectiveUsed = Math.max(totalTrackBytes, usage);
+          storageTextEl.textContent = quota
+            ? `${formatBytes(effectiveUsed)} / ${formatBytes(quota)}`
+            : `${formatBytes(effectiveUsed)} used`;
+        } else {
+          storageTextEl.textContent = `${formatBytes(totalTrackBytes)} used`;
+        }
+      } catch (e) {
+        storageTextEl.textContent = `${formatBytes(totalTrackBytes)} used`;
+      }
+    }
+
+    // ============================================================================
+    // 3. BUILT-IN PROCEDURAL DEMO TRACK GENERATOR (Zero Broken Links on GitHub)
+    // ============================================================================
+    function createWavBlobFromBuffer(audioBuffer) {
+      const numChannels = audioBuffer.numberOfChannels;
+      const sampleRate = audioBuffer.sampleRate;
+      const format = 1;
+      const bitDepth = 16;
+      const samples = audioBuffer.length;
+      const blockAlign = numChannels * (bitDepth / 8);
+      const byteRate = sampleRate * blockAlign;
+      const dataSize = samples * blockAlign;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeString = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, format, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitDepth, true);
+      writeString(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      const ch0 = audioBuffer.getChannelData(0);
+      const ch1 = numChannels > 1 ? audioBuffer.getChannelData(1) : ch0;
+
+      for (let i = 0; i < samples; i++) {
+        const s0 = Math.max(-1, Math.min(1, ch0[i]));
+        const s1 = Math.max(-1, Math.min(1, ch1[i]));
+        view.setInt16(offset, s0 < 0 ? s0 * 0x8000 : s0 * 0x7FFF, true);
+        view.setInt16(offset + 2, s1 < 0 ? s1 * 0x8000 : s1 * 0x7FFF, true);
+        offset += 4;
+      }
+
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function generateDemoSynthTracks() {
+      const sampleRate = 22050;
+      const duration = 24;
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const offlineCtx = new OfflineCtx(2, sampleRate * duration, sampleRate);
+
+      const chords = [
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [174.61, 220.00, 261.63, 329.63], // Fmaj7
+        [130.81, 196.00, 246.94, 293.66], // Cmaj9
+        [196.00, 246.94, 293.66, 349.23]  // G7
+      ];
+
+      chords.forEach((chord, idx) => {
+        const start = idx * 6;
+        const end = start + 6.2;
+        chord.forEach((freq, voiceIdx) => {
+          const osc = offlineCtx.createOscillator();
+          const gain = offlineCtx.createGain();
+          osc.type = voiceIdx % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(freq, start);
+
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.055, start + 1.2);
+          gain.gain.exponentialRampToValueAtTime(0.0001, end);
+
+          osc.connect(gain);
+          gain.connect(offlineCtx.destination);
+          osc.start(start);
+          osc.stop(end);
+        });
+      });
+
+      const rendered = await offlineCtx.startRendering();
+      const wavBlob = createWavBlobFromBuffer(rendered);
+
+      await saveTrackToDB({
+        id: 'demo-ambient-1',
+        title: 'Cupertino Morning (Demo)',
+        artist: 'Aether Synth Engine',
+        duration,
+        size: wavBlob.size,
+        addedAt: Date.now(),
+        isDemo: true,
+        blob: wavBlob
+      });
+    }
+
+    // ============================================================================
+    // 4. EXACT SPOT PERSISTENCE (Saves Spot Continuously & on iOS/macOS Exit)
+    // ============================================================================
+    function savePlaybackState(forceToast = false) {
+      const state = {
+        currentTrackId,
+        currentTime: audio.currentTime || 0,
+        volume: audio.volume,
+        muted: audio.muted,
+        speedIndex,
+        isShuffle,
+        repeatMode,
+        updatedAt: Date.now()
+      };
+      try {
+        localStorage.setItem(STATE_KEY, JSON.stringify(state));
+        savedIndicator.classList.remove('opacity-0');
+        clearTimeout(savedIndicator._hideTimer);
+        savedIndicator._hideTimer = setTimeout(() => {
+          savedIndicator.classList.add('opacity-0');
+        }, 1400);
+        if (forceToast) showToast('Playback position saved!', 'success');
+      } catch (e) {
+        console.warn('Could not write playback state:', e);
+      }
+    }
+
+    function loadPlaybackState() {
+      try {
+        const raw = localStorage.getItem(STATE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    // pagehide is critical for iOS Safari when closing tabs or switching apps
+    window.addEventListener('pagehide', () => savePlaybackState(false));
+    window.addEventListener('beforeunload', () => savePlaybackState(false));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') savePlaybackState(false);
+    });
+
+    // ============================================================================
+    // 5. FILE UPLOAD & METADATA PARSING
+    // ============================================================================
+    function parseFilename(filename) {
+      const cleanName = filename.replace(/\.[^/.]+$/, '').replace(/_/g, ' ').trim();
+      if (cleanName.includes(' - ')) {
+        const parts = cleanName.split(' - ');
+        return {
+          artist: parts[0].trim() || 'Unknown Artist',
+          title: parts.slice(1).join(' - ').trim() || cleanName
+        };
+      }
+      return {
+        title: cleanName || 'Untitled Audio',
+        artist: 'Local Upload'
+      };
+    }
+
+    function getAudioDurationFromBlob(blob) {
+      return new Promise((resolve) => {
+        const tempAudio = document.createElement('audio');
+        const url = URL.createObjectURL(blob);
+        tempAudio.preload = 'metadata';
+        tempAudio.src = url;
+        tempAudio.onloadedmetadata = () => {
+          const dur = Number.isFinite(tempAudio.duration) ? tempAudio.duration : 0;
+          URL.revokeObjectURL(url);
+          resolve(dur);
+        };
+        tempAudio.onerror = () => {
+          URL.revokeObjectURL(url);
+          resolve(0);
+        };
+      });
+    }
+
+    async function handleFilesUpload(fileList) {
+      const files = Array.from(fileList).filter((f) =>
+        f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|flac|aac)$/i.test(f.name)
+      );
+
+      if (files.length === 0) {
+        showToast('Please choose valid audio files (.mp3, .m4a, .wav).', 'warning');
+        return;
+      }
+
+      showToast(`Saving ${files.length} track(s) to Vault...`, 'info');
+      let firstNewId = null;
+
+      for (const file of files) {
+        const { title, artist } = parseFilename(file.name);
+        const duration = await getAudioDurationFromBlob(file);
+        const id = 'track-' + Date.now() + '-' + Math.random().toString(36).substring(2, 8);
+        if (!firstNewId) firstNewId = id;
+
+        await saveTrackToDB({
+          id,
+          title,
+          artist,
+          duration,
+          size: file.size,
+          addedAt: Date.now(),
+          blob: file
+        });
+      }
+
+      await refreshLibrary();
+      showToast(`Saved ${files.length} track(s) in Browser Vault`, 'success');
+
+      if (!currentTrackId && firstNewId) {
+        await loadTrackById(firstNewId, 0, false);
+      }
+    }
+
+    // ============================================================================
+    // 6. AUDIO ENGINE, APPLE MEDIA SESSION & TRACK LOADING
+    // ============================================================================
+    function initWebAudioVisualizer() {
+      if (isVisualizerConnected) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        sourceNode = audioCtx.createMediaElementSource(audio);
+        sourceNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
+        isVisualizerConnected = true;
+      } catch (e) {
+        console.warn('Web Audio visualizer fallback active:', e);
+      }
+    }
+
+    async function loadTrackById(id, startTime = 0, autoPlay = true) {
+      const trackMeta = tracks.find((t) => t.id === id);
+      if (!trackMeta) return;
+
+      currentTrackId = id;
+      pendingSeekTime = startTime > 0 ? startTime : null;
+
+      if (currentObjectUrl) {
+        URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = null;
+      }
+
+      if (trackMeta.url) {
+        audio.src = trackMeta.url;
+      } else {
+        const record = await getTrackBlobFromDB(id);
+        if (!record || !record.blob) {
+          showToast('Audio file could not be loaded from Vault.', 'error');
+          return;
+        }
+        currentObjectUrl = URL.createObjectURL(record.blob);
+        audio.src = currentObjectUrl;
+      }
+
+      audio.playbackRate = playbackSpeeds[speedIndex];
+      nowPlayingTitle.textContent = trackMeta.title;
+      nowPlayingArtist.textContent = `${trackMeta.artist} • ${trackMeta.url ? 'GitHub Repo' : 'Browser Vault'}`;
+      totalTimeDisplay.textContent = formatTime(trackMeta.duration || 0);
+      currentTimeDisplay.textContent = formatTime(startTime);
+
+      seekSlider.max = trackMeta.duration || 100;
+      seekSlider.value = startTime;
+      setSliderFill(seekSlider);
+
+      if (startTime > 0) {
+        restoredBadge.classList.remove('hidden');
+      } else {
+        restoredBadge.classList.add('hidden');
+      }
+
+      updateMediaSession(trackMeta);
+      renderPlaylist();
+      savePlaybackState(false);
+
+      if (autoPlay) {
+        await playAudio();
+      } else {
+        updatePlayPauseUI(false);
+      }
+    }
+
+    async function playAudio() {
+      if (!audio.src) {
+        if (tracks.length > 0) {
+          await loadTrackById(tracks[0].id, 0, true);
+        } else {
+          showToast('Add an MP3 first to start listening', 'info');
+        }
+        return;
+      }
+
+      initWebAudioVisualizer();
+      if (audioCtx && audioCtx.state === 'suspended') {
+        await audioCtx.resume();
+      }
+
+      try {
+        await audio.play();
+        updatePlayPauseUI(true);
+      } catch (err) {
+        updatePlayPauseUI(false);
+      }
+    }
+
+    function pauseAudio() {
+      audio.pause();
+      updatePlayPauseUI(false);
+      savePlaybackState(false);
+    }
+
+    function updatePlayPauseUI(isPlaying) {
+      if (isPlaying) {
+        iconPlay.classList.add('hidden');
+        iconPause.classList.remove('hidden');
+        statusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#FA243C] animate-pulse';
+        statusLabel.textContent = 'Playing';
+        coverArtBox.classList.add('scale-[1.03]');
+      } else {
+        iconPlay.classList.remove('hidden');
+        iconPause.classList.add('hidden');
+        statusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#86868B]';
+        statusLabel.textContent = audio.src ? 'Paused' : 'Ready';
+        coverArtBox.classList.remove('scale-[1.03]');
+      }
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.playbackState = isPlaying ? 'playing' : 'paused';
+      }
+      renderPlaylist();
+    }
+
+    function playNextTrack(fromEndedEvent = false) {
+      if (tracks.length === 0) return;
+
+      if (fromEndedEvent && repeatMode === 'one') {
+        audio.currentTime = 0;
+        playAudio();
+        return;
+      }
+
+      const currentIndex = tracks.findIndex((t) => t.id === currentTrackId);
+      let nextIndex = 0;
+
+      if (isShuffle && tracks.length > 1) {
+        do {
+          nextIndex = Math.floor(Math.random() * tracks.length);
+        } while (nextIndex === currentIndex);
+      } else {
+        nextIndex = currentIndex + 1;
+        if (nextIndex >= tracks.length) {
+          if (fromEndedEvent && repeatMode === 'off') {
+            pauseAudio();
+            audio.currentTime = 0;
+            seekSlider.value = 0;
+            setSliderFill(seekSlider);
+            savePlaybackState(false);
+            return;
+          }
+          nextIndex = 0;
+        }
+      }
+
+      loadTrackById(tracks[nextIndex].id, 0, true);
+    }
+
+    function playPreviousTrack() {
+      if (tracks.length === 0) return;
+      if (audio.currentTime > 3) {
+        audio.currentTime = 0;
+        savePlaybackState(false);
+        return;
+      }
+      const currentIndex = tracks.findIndex((t) => t.id === currentTrackId);
+      const prevIndex = currentIndex <= 0 ? tracks.length - 1 : currentIndex - 1;
+      loadTrackById(tracks[prevIndex].id, 0, true);
+    }
+
+    // Generate crisp SVG artwork data URI for iOS Lock Screen & macOS Control Center
+    function getAppleArtworkDataUri() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FF4D6D"/>
+            <stop offset="100%" stop-color="#FA243C"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="110" fill="url(#g)"/>
+        <path fill="#FFFFFF" d="M256 112v180.5c-10-5.8-21.6-9.4-34-9.4-37.6 0-68 30.4-68 68s30.4 68 68 68 68-30.4 68-68V180h68v-68H256z"/>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function updateMediaSession(trackMeta) {
+      if (!('mediaSession' in navigator)) return;
+
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: trackMeta.title,
+        artist: trackMeta.artist,
+        album: 'AetherMusic Vault',
+        artwork: [
+          { src: getAppleArtworkDataUri(), sizes: '512x512', type: 'image/svg+xml' }
+        ]
+      });
+
+      navigator.mediaSession.setActionHandler('play', playAudio);
+      navigator.mediaSession.setActionHandler('pause', pauseAudio);
+      navigator.mediaSession.setActionHandler('previoustrack', playPreviousTrack);
+      navigator.mediaSession.setActionHandler('nexttrack', () => playNextTrack(false));
+      navigator.mediaSession.setActionHandler('seekbackward', (details) => {
+        audio.currentTime = Math.max(0, audio.currentTime - (details.seekOffset || 10));
+        savePlaybackState(false);
+      });
+      navigator.mediaSession.setActionHandler('seekforward', (details) => {
+        audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + (details.seekOffset || 15));
+        savePlaybackState(false);
+      });
+      try {
+        navigator.mediaSession.setActionHandler('seekto', (details) => {
+          if (details.fastSeek && 'fastSeek' in audio) {
+            audio.fastSeek(details.seekTime);
+          } else {
+            audio.currentTime = details.seekTime;
+          }
+          savePlaybackState(false);
+        });
+      } catch (e) {}
+    }
+
+    function syncMediaSessionPosition() {
+      if ('mediaSession' in navigator && 'setPositionState' in navigator.mediaSession && Number.isFinite(audio.duration)) {
+        try {
+          navigator.mediaSession.setPositionState({
+            duration: audio.duration,
+            playbackRate: audio.playbackRate,
+            position: Math.min(audio.currentTime, audio.duration)
+          });
+        } catch (e) {}
+      }
+    }
+
+    // ============================================================================
+    // 7. PLAYLIST RENDERING
+    // ============================================================================
+    async function refreshLibrary() {
+      const dbTracks = await getAllTracksFromDB();
+      tracks = [
+        ...STATIC_REPO_TRACKS.map((t) => ({ ...t, duration: t.duration || 0, size: 0 })),
+        ...dbTracks.map(({ blob, ...meta }) => meta)
+      ];
+      trackCountBadge.textContent = tracks.length;
+      renderPlaylist();
+      await updateStorageQuotaUI();
+    }
+
+    function renderPlaylist() {
+      const query = searchInput.value.toLowerCase().trim();
+      const filtered = tracks.filter(
+        (t) =>
+          t.title.toLowerCase().includes(query) ||
+          t.artist.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        playlistContainer.innerHTML = `
+          <div class="text-center py-10 px-4">
+            <p class="text-[14px] text-apple-text font-medium">${tracks.length === 0 ? 'Your Vault is Empty' : 'No Results'}</p>
+            <p class="text-[12px] text-apple-secondary mt-1">${tracks.length === 0 ? 'Add MP3 files above to save them locally.' : 'Try searching for a different title.'}</p>
+          </div>
+        `;
+        return;
+      }
+
+      playlistContainer.innerHTML = filtered
+        .map((track, idx) => {
+          const isActive = track.id === currentTrackId;
+          const isPlaying = isActive && !audio.paused;
+          return `
+            <div data-track-id="${track.id}" class="track-row group flex items-center justify-between gap-3 py-2.5 px-2.5 rounded-xl transition cursor-pointer ${
+              isActive
+                ? 'bg-apple-coral/[0.07]'
+                : 'hover:bg-apple-subtle'
+            }">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 text-[12px] font-semibold tabular-nums ${
+                  isActive ? 'bg-apple-coral/15 text-apple-coral' : 'bg-apple-subtle text-apple-secondary group-hover:text-apple-text'
+                }">
+                  ${
+                    isActive
+                      ? `<div class="flex items-end gap-0.5 h-3.5 ${isPlaying ? '' : 'paused'}">
+                          <span class="eq-bar"></span>
+                          <span class="eq-bar"></span>
+                          <span class="eq-bar"></span>
+                        </div>`
+                      : idx + 1
+                  }
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[14px] font-semibold truncate ${isActive ? 'text-apple-coral' : 'text-apple-text'}">${escapeHtml(track.title)}</p>
+                  <p class="text-[12px] text-apple-secondary truncate">
+                    ${escapeHtml(track.artist)}${track.size ? ` • ${formatBytes(track.size)}` : ''}
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[12px] font-medium text-apple-secondary tabular-nums">${formatTime(track.duration)}</span>
+                ${
+                  !track.url
+                    ? `<button data-delete-id="${track.id}" class="btn-delete-track p-1.5 rounded-full text-apple-secondary hover:text-apple-coral hover:bg-apple-coral/10 sm:opacity-0 sm:group-hover:opacity-100 transition" title="Remove Track">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                      </button>`
+                    : ''
+                }
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ============================================================================
+    // 8. CLEAN APPLE-STYLE SPECTRUM VISUALIZER
+    // ============================================================================
+    function resizeVisualizerCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+    }
+
+    function drawVisualizer() {
+      requestAnimationFrame(drawVisualizer);
+      const w = canvas.width;
+      const h = canvas.height;
+      canvasCtx.clearRect(0, 0, w, h);
+
+      const barCount = 40;
+      const gap = 3.5 * window.devicePixelRatio;
+      const barWidth = (w - gap * (barCount - 1)) / barCount;
+
+      let freqData = null;
+      if (analyser && !audio.paused) {
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(freqData);
+      }
+
+      for (let i = 0; i < barCount; i++) {
+        let value = 0.14;
+        if (freqData) {
+          const binIndex = Math.floor((i / barCount) * (freqData.length * 0.72));
+          value = Math.max(0.12, freqData[binIndex] / 255);
+        } else {
+          value = 0.14 + 0.05 * Math.sin(Date.now() * 0.0022 + i * 0.35);
+        }
+
+        const barHeight = Math.max(4 * window.devicePixelRatio, value * (h * 0.82));
+        const x = i * (barWidth + gap);
+        const y = (h - barHeight) / 2;
+
+        canvasCtx.fillStyle = !audio.paused
+          ? 'rgba(250, 36, 60, 0.78)'
+          : 'rgba(134, 134, 139, 0.35)';
+        canvasCtx.beginPath();
+        canvasCtx.roundRect(x, y, barWidth, barHeight, 999);
+        canvasCtx.fill();
+      }
+    }
+
+    // ============================================================================
+    // 9. EVENT LISTENERS & INITIALIZATION
+    // ============================================================================
+    audio.addEventListener('loadedmetadata', () => {
+      if (pendingSeekTime !== null && Number.isFinite(audio.duration)) {
+        audio.currentTime = Math.min(pendingSeekTime, Math.max(0, audio.duration - 0.5));
+        pendingSeekTime = null;
+      }
+      totalTimeDisplay.textContent = formatTime(audio.duration);
+      seekSlider.max = audio.duration || 100;
+      seekSlider.value = audio.currentTime || 0;
+      setSliderFill(seekSlider);
+      syncMediaSessionPosition();
+    });
+
+    audio.addEventListener('timeupdate', () => {
+      if (!seekSlider.matches(':active')) {
+        seekSlider.value = audio.currentTime;
+        setSliderFill(seekSlider);
+      }
+      currentTimeDisplay.textContent = formatTime(audio.currentTime);
+
+      const now = Date.now();
+      if (now - lastSavedTimestamp > 1000) {
+        lastSavedTimestamp = now;
+        savePlaybackState(false);
+        syncMediaSessionPosition();
+      }
+    });
+
+    audio.addEventListener('ended', () => playNextTrack(true));
+
+    seekSlider.addEventListener('input', () => {
+      setSliderFill(seekSlider);
+      currentTimeDisplay.textContent = formatTime(parseFloat(seekSlider.value));
+    });
+
+    seekSlider.addEventListener('change', () => {
+      audio.currentTime = parseFloat(seekSlider.value);
+      restoredBadge.classList.add('hidden');
+      savePlaybackState(false);
+      syncMediaSessionPosition();
+    });
+
+    playPauseBtn.addEventListener('click', () => {
+      if (audio.paused) playAudio();
+      else pauseAudio();
+    });
+
+    document.getElementById('btn-prev').addEventListener('click', playPreviousTrack);
+    document.getElementById('btn-next').addEventListener('click', () => playNextTrack(false));
+
+    document.getElementById('btn-back-10').addEventListener('click', () => {
+      audio.currentTime = Math.max(0, audio.currentTime - 10);
+      seekSlider.value = audio.currentTime;
+      setSliderFill(seekSlider);
+      savePlaybackState(false);
+    });
+
+    document.getElementById('btn-fwd-15').addEventListener('click', () => {
+      audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 15);
+      seekSlider.value = audio.currentTime;
+      setSliderFill(seekSlider);
+      savePlaybackState(false);
+    });
+
+    volumeSlider.addEventListener('input', () => {
+      audio.volume = parseFloat(volumeSlider.value);
+      audio.muted = audio.volume === 0;
+      updateVolumeUI();
+      savePlaybackState(false);
+    });
+
+    btnMute.addEventListener('click', () => {
+      audio.muted = !audio.muted;
+      updateVolumeUI();
+      savePlaybackState(false);
+    });
+
+    function updateVolumeUI() {
+      const effectiveVol = audio.muted ? 0 : audio.volume;
+      volumeSlider.value = effectiveVol;
+      setSliderFill(volumeSlider);
+      volumeLabel.textContent = `${Math.round(effectiveVol * 100)}%`;
+      if (effectiveVol === 0) {
+        iconVolHigh.classList.add('hidden');
+        iconVolMute.classList.remove('hidden');
+      } else {
+        iconVolHigh.classList.remove('hidden');
+        iconVolMute.classList.add('hidden');
+      }
+    }
+
+    btnSpeed.addEventListener('click', () => {
+      speedIndex = (speedIndex + 1) % playbackSpeeds.length;
+      const newSpeed = playbackSpeeds[speedIndex];
+      audio.playbackRate = newSpeed;
+      btnSpeed.textContent = `${newSpeed.toFixed(newSpeed % 1 === 0 ? 1 : 2)}×`;
+      savePlaybackState(false);
+      syncMediaSessionPosition();
+    });
+
+    btnShuffle.addEventListener('click', () => {
+      isShuffle = !isShuffle;
+      btnShuffle.classList.toggle('text-apple-coral', isShuffle);
+      btnShuffle.classList.toggle('bg-apple-coral/10', isShuffle);
+      showToast(`Shuffle ${isShuffle ? 'On' : 'Off'}`, 'info');
+      savePlaybackState(false);
+    });
+
+    btnRepeat.addEventListener('click', () => {
+      const modes = ['off', 'all', 'one'];
+      repeatMode = modes[(modes.indexOf(repeatMode) + 1) % modes.length];
+      btnRepeat.classList.toggle('text-apple-coral', repeatMode !== 'off');
+      btnRepeat.classList.toggle('bg-apple-coral/10', repeatMode !== 'off');
+      repeatOneBadge.classList.toggle('hidden', repeatMode !== 'one');
+      btnRepeat.title = `Repeat: ${repeatMode.toUpperCase()}`;
+      showToast(`Repeat: ${repeatMode === 'off' ? 'Off' : repeatMode === 'all' ? 'All' : 'One'}`, 'info');
+      savePlaybackState(false);
+    });
+
+    playlistContainer.addEventListener('click', async (e) => {
+      const delBtn = e.target.closest('.btn-delete-track');
+      if (delBtn) {
+        e.stopPropagation();
+        const delId = delBtn.getAttribute('data-delete-id');
+        await deleteTrackFromDB(delId);
+        if (currentTrackId === delId) {
+          pauseAudio();
+          audio.removeAttribute('src');
+          currentTrackId = null;
+          nowPlayingTitle.textContent = 'Select or Upload a Track';
+          nowPlayingArtist.textContent = 'Browser Vault • Persistent Playback';
+          currentTimeDisplay.textContent = '0:00';
+          totalTimeDisplay.textContent = '0:00';
+          seekSlider.value = 0;
+          setSliderFill(seekSlider);
+          savePlaybackState(false);
+        }
+        await refreshLibrary();
+        showToast('Removed from Vault', 'info');
+        return;
+      }
+
+      const row = e.target.closest('.track-row');
+      if (row) {
+        const trackId = row.getAttribute('data-track-id');
+        if (trackId === currentTrackId) {
+          audio.paused ? playAudio() : pauseAudio();
+        } else {
+          await loadTrackById(trackId, 0, true);
+        }
+      }
+    });
+
+    searchInput.addEventListener('input', renderPlaylist);
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length) handleFilesUpload(e.target.files);
+      fileInput.value = '';
+    });
+
+    ['dragenter', 'dragover'].forEach((evtName) => {
+      dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dropZone.classList.add('border-apple-coral', 'bg-apple-coral/[0.03]');
+      });
+    });
+
+    ['dragleave', 'drop'].forEach((evtName) => {
+      dropZone.addEventListener(evtName, (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('border-apple-coral', 'bg-apple-coral/[0.03]');
+      });
+    });
+
+    dropZone.addEventListener('drop', (e) => {
+      if (e.dataTransfer?.files?.length) {
+        handleFilesUpload(e.dataTransfer.files);
+      }
+    });
+
+    document.getElementById('btn-clear-all').addEventListener('click', async () => {
+      if (tracks.length === 0) return;
+      const confirmed = await customConfirm(
+        'Clear Browser Vault?',
+        'All uploaded MP3s stored in your browser will be permanently removed.'
+      );
+      if (!confirmed) return;
+
+      pauseAudio();
+      audio.removeAttribute('src');
+      currentTrackId = null;
+      await clearAllTracksFromDB();
+      localStorage.removeItem(STATE_KEY);
+      await refreshLibrary();
+      nowPlayingTitle.textContent = 'Select or Upload a Track';
+      nowPlayingArtist.textContent = 'Browser Vault • Persistent Playback';
+      currentTimeDisplay.textContent = '0:00';
+      totalTimeDisplay.textContent = '0:00';
+      seekSlider.value = 0;
+      setSliderFill(seekSlider);
+      showToast('Browser Vault cleared', 'info');
+    });
+
+    document.getElementById('btn-add-demo').addEventListener('click', async () => {
+      await generateDemoSynthTracks();
+      await refreshLibrary();
+      showToast('Added Demo track', 'success');
+    });
+
+    const ghBanner = document.getElementById('gh-info-banner');
+    document.getElementById('toggle-gh-info').addEventListener('click', () => {
+      ghBanner.classList.toggle('hidden');
+    });
+    document.getElementById('close-gh-info').addEventListener('click', () => {
+      ghBanner.classList.add('hidden');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        audio.paused ? playAudio() : pauseAudio();
+      } else if (e.code === 'ArrowLeft') {
+        e.preventDefault();
+        audio.currentTime = Math.max(0, audio.currentTime - 5);
+        seekSlider.value = audio.currentTime;
+        setSliderFill(seekSlider);
+        savePlaybackState(false);
+      } else if (e.code === 'ArrowRight') {
+        e.preventDefault();
+        audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 5);
+        seekSlider.value = audio.currentTime;
+        setSliderFill(seekSlider);
+        savePlaybackState(false);
+      } else if (e.code === 'ArrowUp') {
+        e.preventDefault();
+        audio.volume = Math.min(1, audio.volume + 0.05);
+        audio.muted = false;
+        updateVolumeUI();
+        savePlaybackState(false);
+      } else if (e.code === 'ArrowDown') {
+        e.preventDefault();
+        audio.volume = Math.max(0, audio.volume - 0.05);
+        updateVolumeUI();
+        savePlaybackState(false);
+      }
+    });
+
+    // Boot Application
+    window.addEventListener('load', async () => {
+      resizeVisualizerCanvas();
+      window.addEventListener('resize', resizeVisualizerCanvas);
+      drawVisualizer();
+      setSliderFill(seekSlider);
+      updateVolumeUI();
+
+      try {
+        await initDatabase();
+        const existingTracks = await getAllTracksFromDB();
+
+        const hasSeeded = localStorage.getItem('aether_seeded_v1');
+        if (existingTracks.length === 0 && !hasSeeded) {
+          await generateDemoSynthTracks();
+          localStorage.setItem('aether_seeded_v1', 'true');
+        }
+
+        await refreshLibrary();
+
+        const savedState = loadPlaybackState();
+        if (savedState) {
+          if (typeof savedState.volume === 'number') audio.volume = savedState.volume;
+          if (typeof savedState.muted === 'boolean') audio.muted = savedState.muted;
+          updateVolumeUI();
+
+          if (typeof savedState.speedIndex === 'number' && playbackSpeeds[savedState.speedIndex]) {
+            speedIndex = savedState.speedIndex;
+            const sp = playbackSpeeds[speedIndex];
+            audio.playbackRate = sp;
+            btnSpeed.textContent = `${sp.toFixed(sp % 1 === 0 ? 1 : 2)}×`;
+          }
+
+          if (savedState.isShuffle) {
+            isShuffle = true;
+            btnShuffle.classList.add('text-apple-coral', 'bg-apple-coral/10');
+          }
+
+          if (savedState.repeatMode && savedState.repeatMode !== 'off') {
+            repeatMode = savedState.repeatMode;
+            btnRepeat.classList.add('text-apple-coral', 'bg-apple-coral/10');
+            repeatOneBadge.classList.toggle('hidden', repeatMode !== 'one');
+          }
+
+          if (savedState.currentTrackId && tracks.some((t) => t.id === savedState.currentTrackId)) {
+            await loadTrackById(savedState.currentTrackId, savedState.currentTime || 0, false);
+            if ((savedState.currentTime || 0) > 1) {
+              showToast(`Resumed at ${formatTime(savedState.currentTime)}`, 'success');
+            }
+          } else if (tracks.length > 0) {
+            await loadTrackById(tracks[0].id, 0, false);
+          }
+        } else if (tracks.length > 0) {
+          await loadTrackById(tracks[0].id, 0, false);
+        }
+      } catch (err) {
+        console.error('Initialization error:', err);
+        showToast('Storage initialization failed. Check Safari privacy settings.', 'error');
+      }
+    });
+  </script>
+</body>
+</html>
