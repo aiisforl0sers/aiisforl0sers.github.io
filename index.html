@@ -4938,16 +4938,24 @@
                 dragState.curTilt += (targetTilt - dragState.curTilt) * 0.4; // Smooth out the rotation
 
                 const bounds = getDragBounds(boardRect, dragState.curTilt);
-                leadItem.curX = clamp(leadItem.curX, bounds.minX, bounds.maxX);
+                // A tilted stack swings sideways, so the walls have to stop its far end too
+                const rad = dragState.curTilt * Math.PI / 180;
+                const swing = Math.sin(rad) * metrics.faceUpOffset * (dragState.dragItems.length - 1);
+                leadItem.curX = clamp(leadItem.curX, bounds.minX + Math.max(0, swing), bounds.maxX + Math.min(0, swing));
                 leadItem.curY = clamp(leadItem.curY, bounds.minY, bounds.maxY);
 
-                dragState.dragItems.forEach((item, idx) => {
-                    if (idx > 0) {
-                        item.curX = leadItem.curX;
-                        item.curY = leadItem.curY + metrics.faceUpOffset * idx;
-                    }
-                    moveCard(item.el, item.curX, item.curY, dragState.curTilt);
-                });
+                if (dragState.dragItems.length === 1) {
+                    moveCard(leadItem.el, leadItem.curX, leadItem.curY, dragState.curTilt);
+                } else {
+                    // The stack turns as one piece around the point where it is held, near the top of the lead card
+                    const pivotX = leadItem.curX + metrics.cardW / 2, pivotY = leadItem.curY + 10;
+                    dragState.dragItems.forEach((item, idx) => {
+                        const reach = metrics.cardH / 2 - 10 + metrics.faceUpOffset * idx; // pivot to this card's centre
+                        const x = pivotX - Math.sin(rad) * reach - metrics.cardW / 2;
+                        const y = pivotY + Math.cos(rad) * reach - metrics.cardH / 2;
+                        moveCard(item.el, x, y, dragState.curTilt);
+                    });
+                }
 
                 const nextTarget = findBestDropTarget(dragState.dragItems[0].el, dragState.source, dragState.movingCards);
                 if ((dragState.currentTarget?.el || null) !== (nextTarget?.el || null)) {
