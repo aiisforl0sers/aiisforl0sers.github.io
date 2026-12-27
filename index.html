@@ -4665,4 +4665,689 @@
             if (zone === 'tableau') {
                 const pile = state.tableau[pileIndex];
                 if (!isValidTableauStack(pile, cardIndex)) { clearHover(); return; }
-       
+                if (cardIndex < pile.length - 1) {
+                    const nextKey = `stack:${pileIndex}:${cardIndex}:${pile.length}`;
+                    if (nextKey === hoveredKey) return;
+                    clearHover(); hoveredKey = nextKey;
+                    const ys = getTableauCardYs(pile);
+                    const ol = document.createElement('div'); ol.className = 'hover-stack-outline';
+                    ol.style.left = `${Math.round(getColX(pileIndex))}px`; ol.style.top = `${Math.round(ys[cardIndex])}px`;
+                    ol.style.width = `${metrics.cardW}px`; ol.style.height = `${Math.round(ys[pile.length - 1] + metrics.cardH - ys[cardIndex])}px`;
+                    boardEl.appendChild(ol); hoverOutlineEl = ol; ShaderPipeline.markDirty(80); return;
+                }
+                const nextKey = `card:${cardEl.dataset.cardId}`;
+                if (nextKey === hoveredKey) return;
+                clearHover(); hoveredKey = nextKey; hoveredCardEl = cardEl; cardEl.classList.add('hover-highlight'); ShaderPipeline.markDirty(80); return;
+            }
+            clearHover();
+        }
+
+        function clearHints() {
+            if (hintTimeout) { clearTimeout(hintTimeout); hintTimeout = null; }
+            document.querySelectorAll('.hint-highlight').forEach(el => el.classList.remove('hint-highlight'));
+            document.querySelectorAll('.hint-stack-outline').forEach(el => el.remove());
+            ShaderPipeline.markDirty(80);
+        }
+
+        const MAX_HINTS = 5;
+
+        function updateHintButton() {
+            const left = Math.max(0, MAX_HINTS - state.hintsUsed);
+            document.getElementById('lbl-hint').textContent = `${tr().hint} (${left})`;
+            btnHint.disabled = left === 0 || ruleNow() === 'nohint';
+        }
+
+        // A hint is only spent when something is actually highlighted
+        function showHint() {
+            // A hint still on screen, or none left: nothing to spend
+            if (dragState || hintTimeout || state.hintsUsed >= MAX_HINTS || ruleNow() === 'nohint') return;
+            revealHint();
+            if (!hintTimeout) return;
+            state.hintsUsed++;
+            updateHintButton();
+            saveGame();
+        }
+
+        function revealHint() {
+            if (autoFinishInterval || state.hasWon || isDealing || isSearching || state.menuOpen) return;
+            clearHints(); SoundFX.hint();
+            const highlightPair = (cardId, targetEl) => {
+                cardElements.get(cardId)?.classList.add('hint-highlight');
+                targetEl?.classList.add('hint-highlight');
+                hintTimeout = setTimeout(clearHints, 2200); ShaderPipeline.markDirty(2300);
+            };
+            const highlightTableauStack = (pileIndex, startIndex, targetEl) => {
+                const pile = state.tableau[pileIndex]; if (!pile || startIndex < 0 || startIndex >= pile.length) return;
+                const ys = getTableauCardYs(pile);
+                const ol = document.createElement('div'); ol.className = 'hint-stack-outline';
+                ol.style.left = `${Math.round(getColX(pileIndex))}px`; ol.style.top = `${ys[startIndex]}px`;
+                ol.style.width = `${metrics.cardW}px`; ol.style.height = `${ys[pile.length - 1] + metrics.cardH - ys[startIndex]}px`;
+                boardEl.appendChild(ol); targetEl?.classList.add('hint-highlight');
+                hintTimeout = setTimeout(clearHints, 2200); ShaderPipeline.markDirty(2300);
+            };
+            const getTableauTargetEl = t => state.tableau[t].length > 0 ? cardElements.get(state.tableau[t][state.tableau[t].length - 1].id) : slotElements.tableau[t];
+
+            if (state.waste.length > 0) {
+                const top = state.waste[state.waste.length - 1], f = findMatchingFoundation(top);
+                if (f !== -1) { highlightPair(top.id, slotElements.foundations[f]); return; }
+            }
+            for (let t = 0; t < 7; t++) {
+                const pile = state.tableau[t]; if (pile.length === 0) continue;
+                const top = pile[pile.length - 1], f = findMatchingFoundation(top);
+                if (f !== -1) { highlightPair(top.id, slotElements.foundations[f]); return; }
+            }
+            for (let t = 0; t < 7; t++) {
+                const pile = state.tableau[t], firstUpIdx = pile.findIndex(c => c.faceUp);
+                if (firstUpIdx === -1) continue;
+                const leadCard = pile[firstUpIdx];
+                if (firstUpIdx === 0 && leadCard.rank === 13) continue;
+                for (let dest = 0; dest < 7; dest++) {
+                    if (dest === t || (state.tableau[dest].length === 0 && firstUpIdx === 0)) continue;
+                    if (canPlaceOnTableau(leadCard, dest)) { highlightTableauStack(t, firstUpIdx, getTableauTargetEl(dest)); return; }
+                }
+            }
+            if (state.waste.length > 0) {
+                const top = state.waste[state.waste.length - 1];
+                for (let dest = 0; dest < 7; dest++) if (canPlaceOnTableau(top, dest)) { highlightPair(top.id, getTableauTargetEl(dest)); return; }
+            }
+            // Splitting a stack is worth it when the card left behind can go to a foundation
+            for (let t = 0; t < 7; t++) {
+                const pile = state.tableau[t];
+                for (let i = 1; i < pile.length; i++) {
+                    if (!pile[i - 1].faceUp || findMatchingFoundation(pile[i - 1]) === -1 || !isValidTableauStack(pile, i)) continue;
+                    for (let dest = 0; dest < 7; dest++) {
+                        if (dest !== t && canPlaceOnTableau(pile[i], dest)) { highlightTableauStack(t, i, getTableauTargetEl(dest)); return; }
+                    }
+                }
+            }
+            if (state.stock.length > 0) {
+                cardElements.get(state.stock[state.stock.length - 1].id)?.classList.add('hint-highlight');
+                hintTimeout = setTimeout(clearHints, 2200); ShaderPipeline.markDirty(2300); return;
+            }
+            if (state.waste.length > 0 && ruleNow() !== 'onepass') {
+                slotElements.stock.classList.add('hint-highlight');
+                hintTimeout = setTimeout(clearHints, 2200); ShaderPipeline.markDirty(2300); return;
+            }
+            showToast(tr().noMoves);
+        }
+
+        let pendingConfirm = null;
+        const confirmModal = document.getElementById('confirm-modal');
+
+        function askConfirm(title, body, yesLabel, proceed) {
+            pendingConfirm = proceed;
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-body').textContent = body;
+            document.getElementById('btn-confirm-yes').textContent = yesLabel;
+            document.getElementById('btn-confirm-no').textContent = tr().keepPlaying;
+            confirmModal.classList.remove('hidden'); confirmModal.classList.add('flex');
+        }
+
+        function closeConfirm(accepted) {
+            const proceed = pendingConfirm; pendingConfirm = null;
+            confirmModal.classList.add('hidden'); confirmModal.classList.remove('flex');
+            if (accepted && proceed) proceed();
+        }
+
+        // Only ask when there is a game in progress to lose
+        function requestNewGame(proceed) {
+            if (!state.started || state.hasWon) return proceed();
+            askConfirm(tr().confirmTitle, tr().confirmBody, tr().newDeal, proceed);
+        }
+
+        function showToast(message) {
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastEl.textContent = message; toastEl.classList.add('is-visible');
+            toastTimeout = setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+        }
+
+        // Reward messages take turns, so one never replaces another before it can be read
+        const announcements = [];
+        let announcing = false;
+        function announce(message) {
+            announcements.push(message);
+            if (announcing) return;
+            announcing = true;
+            const next = () => {
+                if (!announcements.length) { announcing = false; return; }
+                showToast(announcements.shift());
+                setTimeout(next, 2500);
+            };
+            next();
+        }
+
+        /* =========================================================================
+           UNIFIED POINTER DRAG & DROP + TAP DETECTION
+           ========================================================================= */
+
+        function clearDropHighlights() {
+            document.querySelectorAll('.drop-highlight').forEach(el => el.classList.remove('drop-highlight'));
+        }
+
+        function findBestDropTarget(leadEl, source, movingCards) {
+            const leadRect = leadEl.getBoundingClientRect(), leadCard = movingCards[0];
+            let bestTarget = null, bestArea = 0;
+            const overlapArea = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+            const minThreshold = leadRect.width * leadRect.height * 0.14;
+
+            if (movingCards.length === 1) {
+                for (let f = 0; f < 4; f++) {
+                    if ((source.zone === 'foundation' && source.pileIndex === f) || !canPlaceOnFoundation(leadCard, f)) continue;
+                    const el = slotElements.foundations[f], area = overlapArea(leadRect, el.getBoundingClientRect());
+                    if (area > minThreshold && area > bestArea) { bestArea = area; bestTarget = { zone: 'foundation', pileIndex: f, el }; }
+                }
+            }
+            for (let t = 0; t < 7; t++) {
+                if ((source.zone === 'tableau' && source.pileIndex === t) || !canPlaceOnTableau(leadCard, t)) continue;
+                const pile = state.tableau[t];
+                const el = pile.length > 0 ? cardElements.get(pile[pile.length - 1].id) : slotElements.tableau[t];
+                const area = overlapArea(leadRect, el.getBoundingClientRect());
+                if (area > minThreshold && area > bestArea) { bestArea = area; bestTarget = { zone: 'tableau', pileIndex: t, el }; }
+            }
+            return bestTarget;
+        }
+
+        function handlePointerDown(e) {
+            if ((e.button !== undefined && e.button !== 0) || state.menuOpen || autoFinishInterval || state.hasWon || isDealing || isSearching || dragState) return;
+            SoundFX.unlock();
+            const cardEl = e.target.closest('.playing-card');
+            if (!cardEl) return;
+            const zone = cardEl.dataset.zone, pileIndex = Number(cardEl.dataset.pileIndex), cardIndex = Number(cardEl.dataset.cardIndex);
+            if (zone === 'stock') { e.preventDefault(); handleStockClick(); return; }
+            let movingCards = [];
+            if (zone === 'waste' && cardIndex === state.waste.length - 1) movingCards = [state.waste[cardIndex]];
+            else if (zone === 'foundation' && state.foundations[pileIndex] && cardIndex === state.foundations[pileIndex].length - 1) movingCards = [state.foundations[pileIndex][cardIndex]];
+            else if (zone === 'tableau' && isValidTableauStack(state.tableau[pileIndex], cardIndex)) movingCards = state.tableau[pileIndex].slice(cardIndex);
+            else return;
+
+            e.preventDefault(); clearHover(); clearHints();
+            const dragItems = movingCards.map(card => {
+                const el = cardElements.get(card.id);
+                const baseX = el._x || 0;
+                const baseY = el._y || 0;
+                return { card, el, baseX, baseY, curX: baseX, curY: baseY, destX: baseX, destY: baseY };
+            });
+            dragState = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, targetX: e.clientX, targetY: e.clientY, hasMoved: false, source: { zone, pileIndex, cardIndex }, movingCards, dragItems, currentTarget: null, revealedUnderEl: null, rafId: null };
+            window.addEventListener('pointermove', handlePointerMove, { passive: false });
+            window.addEventListener('pointerup', handlePointerUp);
+            window.addEventListener('pointercancel', handlePointerCancel);
+        }
+
+        function restoreUnderCoverAfterSnap(underEl) {
+            if (!underEl) return;
+            if (underEl._coverTimer) clearTimeout(underEl._coverTimer);
+            underEl.classList.remove('is-covered'); ShaderPipeline.markDirty(240);
+            underEl._coverTimer = setTimeout(() => {
+                underEl._coverTimer = null;
+                const pi = Number(underEl.dataset.pileIndex), ci = Number(underEl.dataset.cardIndex), pile = state.tableau[pi];
+                if (underEl.dataset.zone === 'tableau' && pile && ci >= 0 && ci < pile.length - 1 && pile[ci].faceUp) {
+                    underEl.classList.add('is-covered'); ShaderPipeline.markDirty(80);
+                }
+            }, 165);
+        }
+
+        // Board-local limits for the grabbed card, so it bumps into the screen edges.
+        // The rest of a long stack may hang past the bottom, so low columns stay reachable.
+        function getDragBounds(boardRect, tiltDeg) {
+            const main = getComputedStyle(boardMainEl), mainRect = boardMainEl.getBoundingClientRect();
+            const left = Math.min(mainRect.left + parseFloat(main.paddingLeft), boardRect.left);
+            const right = Math.max(mainRect.right - parseFloat(main.paddingRight), boardRect.right);
+            const top = Math.max(0, topHudEl.getBoundingClientRect().bottom);
+            const bottom = bottomDockEl.getBoundingClientRect().top;
+            // Extra room taken by the lifted (scaled 1.04) and tilted card
+            const rad = Math.abs(tiltDeg) * Math.PI / 180, w = metrics.cardW, h = metrics.cardH;
+            const padX = ((w * Math.cos(rad) + h * Math.sin(rad)) * 1.04 - w) / 2;
+            const padY = ((h * Math.cos(rad) + w * Math.sin(rad)) * 1.04 - h) / 2;
+            return {
+                minX: left - boardRect.left + padX, maxX: right - boardRect.left - w - padX,
+                minY: top - boardRect.top + padY, maxY: bottom - boardRect.top - h - padY
+            };
+        }
+
+        function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
+
+        function dragLoop() {
+            if (!dragState) return;
+
+            if (dragState.hasMoved) {
+                const boardRect = boardEl.getBoundingClientRect();
+                const pointerLocalX = dragState.targetX - boardRect.left;
+                const pointerLocalY = dragState.targetY - boardRect.top;
+
+                const leadItem = dragState.dragItems[0];
+                
+                if (dragState.dragItems.length === 1) {
+                    leadItem.destX = pointerLocalX - metrics.cardW / 2;
+                    leadItem.destY = pointerLocalY - metrics.cardH / 2;
+                } else {
+                    leadItem.destX = pointerLocalX - metrics.cardW / 2;
+                    leadItem.destY = pointerLocalY - 10;
+                }
+
+                // Track previous X to calculate actual frame movement for tilt
+                const prevX = leadItem.curX;
+                
+                leadItem.curX += (leadItem.destX - leadItem.curX) * 0.45;
+                leadItem.curY += (leadItem.destY - leadItem.curY) * 0.45;
+
+                // Calculate tilt based on movement speed and direction
+                const moveDeltaX = leadItem.curX - prevX;
+                const targetTilt = Math.max(-12, Math.min(12, moveDeltaX * 0.6));
+                
+                if (dragState.curTilt === undefined) dragState.curTilt = 0;
+                dragState.curTilt += (targetTilt - dragState.curTilt) * 0.4; // Smooth out the rotation
+
+                const bounds = getDragBounds(boardRect, dragState.curTilt);
+                leadItem.curX = clamp(leadItem.curX, bounds.minX, bounds.maxX);
+                leadItem.curY = clamp(leadItem.curY, bounds.minY, bounds.maxY);
+
+                dragState.dragItems.forEach((item, idx) => {
+                    if (idx > 0) {
+                        item.curX = leadItem.curX;
+                        item.curY = leadItem.curY + metrics.faceUpOffset * idx;
+                    }
+                    moveCard(item.el, item.curX, item.curY, dragState.curTilt);
+                });
+
+                const nextTarget = findBestDropTarget(dragState.dragItems[0].el, dragState.source, dragState.movingCards);
+                if ((dragState.currentTarget?.el || null) !== (nextTarget?.el || null)) {
+                    clearDropHighlights(); dragState.currentTarget = nextTarget;
+                    if (nextTarget?.el) { nextTarget.el.classList.add('drop-highlight'); SoundFX.magnetTick(); }
+                }
+                ShaderPipeline.markDirty(80);
+            }
+            dragState.rafId = requestAnimationFrame(dragLoop);
+        }
+
+        function handlePointerMove(e) {
+            if (!dragState || e.pointerId !== dragState.pointerId) return;
+            dragState.targetX = e.clientX;
+            dragState.targetY = e.clientY;
+            const dx = e.clientX - dragState.startX, dy = e.clientY - dragState.startY;
+            if (!dragState.hasMoved && Math.hypot(dx, dy) > 7) {
+                dragState.hasMoved = true; clearHover(); SoundFX.pickup();
+                
+                dragState.dragItems.forEach((item, idx) => {
+                    if (item.el._zTimer) { clearTimeout(item.el._zTimer); item.el._zTimer = null; }
+                    item.el.classList.add('is-dragging'); item.el.classList.remove('is-covered');
+                    if (e.pointerType !== 'mouse') item.el.classList.add('hover-highlight', 'touch-drag');
+                    if (idx < dragState.dragItems.length - 1) item.el.classList.add('is-covered');
+                    item.el.style.zIndex = String(1000 + idx);
+                });
+                if (dragState.source.zone === 'tableau' && dragState.source.cardIndex > 0) {
+                    const underCard = state.tableau[dragState.source.pileIndex]?.[dragState.source.cardIndex - 1];
+                    if (underCard && underCard.faceUp) {
+                        const underEl = cardElements.get(underCard.id);
+                        if (underEl) {
+                            if (underEl._coverTimer) { clearTimeout(underEl._coverTimer); underEl._coverTimer = null; }
+                            underEl.classList.remove('is-covered'); dragState.revealedUnderEl = underEl;
+                        }
+                    }
+                }
+                dragState.rafId = requestAnimationFrame(dragLoop);
+            }
+            if (dragState.hasMoved) {
+                e.preventDefault();
+            }
+        }
+
+        function cleanupDragListeners() {
+            if (dragState && dragState.rafId) { cancelAnimationFrame(dragState.rafId); dragState.rafId = null; }
+            window.removeEventListener('pointermove', handlePointerMove);
+            window.removeEventListener('pointerup', handlePointerUp);
+            window.removeEventListener('pointercancel', handlePointerCancel);
+            clearDropHighlights();
+        }
+
+        // Drop a held card back where it was (menu opened or game switched mid-drag)
+        function cancelDrag() {
+            if (!dragState) return;
+            dragState.dragItems.forEach(item => item.el.classList.remove('is-dragging', 'hover-highlight', 'touch-drag'));
+            cleanupDragListeners(); dragState = null;
+        }
+
+        function handlePointerUp(e) {
+            if (!dragState || e.pointerId !== dragState.pointerId) return;
+            const active = dragState; dragState = null; cleanupDragListeners();
+            active.dragItems.forEach(item => item.el.classList.remove('is-dragging', 'hover-highlight', 'touch-drag'));
+            if (active.hasMoved) {
+                lastTap = null;
+                if (active.currentTarget) executeMove(active.source, active.currentTarget, true);
+                else { SoundFX.drop(false); render(); restoreUnderCoverAfterSnap(active.revealedUnderEl); }
+            } else {
+                if (state.doubleTap) {
+                    const cardId = active.movingCards[0].id, now = performance.now();
+                    const isSecond = lastTap && lastTap.cardId === cardId && now - lastTap.time <= DOUBLE_TAP_MS;
+                    lastTap = isSecond ? null : { cardId, time: now };
+                    if (!isSecond) { render(); return; }
+                }
+                if (!tryAutoMove(active.source, active.movingCards)) { SoundFX.blocked(); triggerCardAnim(active.dragItems[0].el, 'is-blocked', 210); }
+            }
+        }
+
+        function handlePointerCancel(e) {
+            if (!dragState || e.pointerId !== dragState.pointerId) return;
+            const active = dragState; dragState = null;
+            active.dragItems.forEach(item => item.el.classList.remove('is-dragging', 'hover-highlight', 'touch-drag'));
+            cleanupDragListeners(); render();
+            if (active.hasMoved) restoreUnderCoverAfterSnap(active.revealedUnderEl);
+        }
+
+        /* =========================================================================
+           BUTTON WIRING & INITIALIZATION
+           ========================================================================= */
+
+        // Tapping the option that is already selected leaves it alone
+        ['btn-toggle-draw', 'btn-toggle-tap'].forEach(id => document.getElementById(id).addEventListener('click', e => {
+            if (e.target.closest('.seg.is-active')) e.stopImmediatePropagation();
+        }, true));
+
+        boardEl.addEventListener('pointerdown', handlePointerDown);
+        window.addEventListener('pointermove', handleHoverMove, { passive: true });
+
+        // Touch and pen have no hover, so show the yellow outline while a card is pressed
+        let pressTimer = null;
+        window.addEventListener('pointerdown', e => {
+            if (e.pointerType === 'mouse') return;
+            clearTimeout(pressTimer); clearHover();
+            handleHoverMove(e, true);
+        });
+        ['pointerup', 'pointercancel'].forEach(type => window.addEventListener(type, e => {
+            if (e.pointerType === 'mouse') return;
+            clearTimeout(pressTimer); pressTimer = setTimeout(clearHover, 250); // linger so quick taps are visible
+        }));
+        boardEl.addEventListener('pointerleave', clearHover);
+
+        btnMenu.addEventListener('click', () => { SoundFX.unlock(); SoundFX.pickup(); openMenu('home'); });
+        btnUndo.addEventListener('click', undoMove);
+        document.getElementById('btn-normal').addEventListener('click', () => { SoundFX.pickup(); showPlayScreen('normal'); });
+        document.getElementById('btn-daily').addEventListener('click', () => { SoundFX.pickup(); showPlayScreen('daily'); });
+        document.getElementById('btn-weekly-play').addEventListener('click', () => { SoundFX.unlock(); SoundFX.pickup(); startWeekly(); });
+        document.getElementById('btn-weekly-restart').addEventListener('click', () => {
+            SoundFX.unlock(); SoundFX.pickup();
+            askConfirm(tr().startOverQ, tr().startOverBody, tr().startOver, () => { saveGame(); startWeekly(true); });
+        });
+        document.getElementById('btn-daily-play').addEventListener('click', () => { SoundFX.unlock(); SoundFX.pickup(); startDaily(); });
+        btnHint.addEventListener('click', showHint);
+        btnAutoFinish.addEventListener('click', startAutoFinish);
+        btnNewGame.addEventListener('click', () => { SoundFX.pickup(); toNormal(); requestNewGame(() => startNewGame()); });
+        document.getElementById('btn-confirm-yes').addEventListener('click', () => { SoundFX.pickup(); closeConfirm(true); });
+        document.getElementById('btn-confirm-no').addEventListener('click', () => { SoundFX.pickup(); closeConfirm(false); });
+
+        btnMenuPlay.addEventListener('click', () => {
+            SoundFX.unlock(); SoundFX.pickup();
+            if (sideGame() && !toNormal()) startNewGame();
+            closeMenu();
+        });
+        btnMenuNewDeal.addEventListener('click', () => { SoundFX.unlock(); SoundFX.pickup(); toNormal(); requestNewGame(() => { startNewGame(); closeMenu(); }); });
+        btnOpenShaders.addEventListener('click', () => { SoundFX.pickup(); showMenuView('shaders'); });
+        btnOpenLanguage.addEventListener('click', () => { SoundFX.pickup(); showMenuView('language'); });
+        btnShadersBack.addEventListener('click', () => { SoundFX.pickup(); showMenuView('home'); });
+        btnShadersDone.addEventListener('click', () => { SoundFX.pickup(); closeMenu(); });
+        btnLangBack.addEventListener('click', () => { SoundFX.pickup(); showMenuView('settings'); });
+
+        btnToggleBattery.addEventListener('click', () => {
+            SoundFX.pickup();
+            state.batterySaver = !state.batterySaver;
+            saveSettings();
+            applyBatterySaver();
+            showToast(state.batterySaver ? tr().batteryOn : tr().batteryOff);
+        });
+
+        btnToggleDraw.addEventListener('click', () => {
+            SoundFX.pickup();
+            state.drawCount = state.drawCount === 1 ? 3 : 1;
+            saveSettings();
+            applyTranslations();
+            render(true);
+            showToast(tr().switchedDraw(state.drawCount));
+            if (state.winnable) {
+                // A deal proven for one draw mode isn't proven for the other
+                if (isSearching) { cancelSearch(); startNewGame(); }
+                else if (!state.started && !sideGame()) startNewGame();
+                else { requestSolve(state.drawCount); if (state.dealDraw && !sideGame()) showToast(tr().nextDeal); }
+            }
+        });
+
+        document.getElementById('btn-toggle-tap').addEventListener('click', () => {
+            SoundFX.pickup();
+            state.doubleTap = !state.doubleTap;
+            lastTap = null;
+            saveSettings();
+            applyTranslations();
+        });
+
+        document.getElementById('btn-toggle-winnable').addEventListener('click', () => {
+            SoundFX.pickup();
+            state.winnable = !state.winnable;
+            saveSettings();
+            applyTranslations();
+            if (!state.winnable) { if (isSearching) startNewGame(); return; }
+            if (!state.started && !sideGame()) startNewGame();
+            else { requestSolve(state.drawCount); showToast(tr().nextDeal); }
+        });
+        document.getElementById('btn-open-stats').addEventListener('click', () => { SoundFX.pickup(); showMenuView('stats'); });
+        document.getElementById('btn-stats-back').addEventListener('click', () => { SoundFX.pickup(); showMenuView('awards'); });
+        document.getElementById('btn-stats-reset').addEventListener('click', () => {
+            SoundFX.pickup();
+            askConfirm(tr().resetTitle, tr().resetBody, tr().reset, resetStats);
+        });
+
+        btnToggleSound.addEventListener('click', () => {
+            const on = SoundFX.toggle();
+            saveSettings();
+            applyTranslations();
+            showToast(on ? tr().soundOn : tr().soundOff);
+        });
+
+        btnPlayAgain.addEventListener('click', () => { if (!toNormal()) startNewGame(); });
+        btnWinMenu.addEventListener('click', () => {
+            winModal.classList.add('hidden'); winModal.classList.remove('flex');
+            openMenu('home');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && pendingConfirm) { closeConfirm(false); return; }
+            if (e.key === 'Escape' && state.menuOpen) {
+                if (state.menuView !== 'home') showMenuView('home');
+                else closeMenu();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            if (isDealing) cancelDealAnimation();
+            clearHover(); clearHints();
+            updateMetrics(); JuiceFX.resize(); ShaderPipeline.resize(); render(true);
+        });
+
+        // iOS may discard the page without warning once it leaves the foreground
+        window.addEventListener('pagehide', saveGame);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
+
+
+        /* BOTTOM TABS: rearrange the menu into pages */
+        (() => {
+            const home = document.getElementById('view-home'), $ = id => document.getElementById(id);
+            const page = name => {
+                const el = document.createElement('section');
+                el.id = `view-${name}`; el.className = 'menu-view flex-col gap-4';
+                home.after(el); return el;
+            };
+            const awards = page('awards'), settings = page('settings');
+            const heading = $('ach-summary'), title = document.createElement('h2');
+            title.id = 'ach-summary'; title.className = 'text-2xl font-bold text-center';
+            const details = heading.parentElement;
+            heading.remove();
+            awards.append(title, $('ach-list'), $('btn-open-stats'));
+            details.remove();
+            ['btn-toggle-draw', 'btn-toggle-sound'].forEach(id => settings.append($(id).parentElement.parentElement));
+
+            const nav = document.createElement('nav');
+            nav.id = 'menu-nav';
+            const svg = body => `<svg viewBox="0 0 24 24" fill="#fff" stroke="#111" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+            const tabs = [
+                ['shaders', 'Collection', svg('<rect x="3" y="6" width="11" height="15" rx="2" transform="rotate(-10 8 13)"/><rect x="10" y="4" width="11" height="15" rx="2" fill="#60a5fa"/>')],
+                ['home', 'Play', svg('<path d="M6 3l15 9-15 9z" fill="#4ade80"/>')],
+                ['awards', 'Trophies', '🏆'],
+                ['settings', 'Settings', svg('<path d="M10 2h4l1 3 3-1 3 4-2 3 2 3-3 5-3-1-1 4h-4l-1-4-3 1-3-5 2-3-2-3 3-4 3 1z"/><circle cx="12" cy="12" r="3" fill="#facc15"/>')]
+            ];
+            nav.innerHTML = tabs.map(([id, label, icon]) => `<button type="button" data-tab="${id}">${icon}<span>${label}</span></button>`).join('');
+            menuScreen.append($('coin-count'), nav); // coins float above the Collection tab
+            const go = e => {
+                const btn = e.target.closest('button');
+                if (!btn || btn.dataset.tab === state.menuView) return;
+                showMenuView(btn.dataset.tab);
+                setTimeout(() => { SoundFX.unlock(); SoundFX.pickup(); }, 0);
+            };
+            nav.addEventListener('pointerdown', go);
+            nav.addEventListener('click', e => { if (e.detail === 0) go(e); }); // keyboard
+        })();
+
+        // Boot app icon, language grid, board, shaders, and start on the Menu Screen
+        AppIconGen.inject();
+        buildLanguageGrid();
+        buildHeroFan();
+        JuiceFX.resize();
+        initSlots();
+        checkUnlocks(true);
+        applyCardBack();
+        applyBackground();
+        ShaderPipeline.init();
+        applyBatterySaver();
+        applyTranslations();
+        window.addEventListener('load', () => { JuiceFX.resize(); ShaderPipeline.resize(); });
+        // Older saves kept the daily in the normal slot: move it across
+        try {
+            const old = localStorage.getItem(GAME_KEY);
+            if (old && JSON.parse(old).daily) { localStorage.setItem(DAILY_KEY, old); localStorage.setItem(SLOT_KEY, 'daily'); localStorage.removeItem(GAME_KEY); }
+        } catch (err) {}
+        let slot = '';
+        try { slot = localStorage.getItem(SLOT_KEY); } catch (err) {}
+        if (!((slot === 'daily' && restoreGame(DAILY_KEY) && state.daily === dayKey()) ||
+              (slot === 'weekly' && restoreGame(WEEKLY_KEY) && state.weekly === weekKey()))) {
+            if (!restoreGame()) { state.daily = ''; state.weekly = ''; state.started = false; startNewGame(); }
+        }
+        else if (state.winnable && !state.batterySaver) requestSolve(state.drawCount);
+        openMenu('home');
+
+        /* CUSTOM SVG ICONS: emoji in the text act as placeholders and are swapped for these on screen */
+        (() => {
+            const O = 'stroke="#111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
+            const icon = body => `<svg viewBox="0 0 24 24" aria-hidden="true" style="display:inline-block;width:1.15em;height:1.15em;vertical-align:-0.22em">${body}</svg>`;
+            const flag = body => icon(`${body}<rect x="1" y="4" width="22" height="16" rx="2" fill="none" stroke="#111" stroke-width="1.8"/>`);
+            const rect = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+            const rows = (a, b, c) => rect(1, 4, 22, 5.4, a) + rect(1, 9.3, 22, 5.4, b) + rect(1, 14.6, 22, 5.4, c);
+            const cols = (a, b, c) => rect(1, 4, 7.4, 16, a) + rect(8.3, 4, 7.4, 16, b) + rect(15.6, 4, 7.4, 16, c);
+            const body = `<rect x="4" y="10" width="16" height="12" rx="3" fill="#facc15" ${O}/><circle cx="12" cy="16" r="1.8" fill="#111"/>`;
+            const line = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+            const ICONS = {
+                '🔒': icon(`<path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" ${O}/>${body}`),
+                '🔓': icon(`<path d="M8 10V6a4 4 0 0 1 8 0" fill="none" ${O}/>${body}`),
+                '👑': icon(`<path d="M3 8l5 4 4-7 4 7 5-4-2 12H5z" fill="#facc15" ${O}/>`),
+                '🪙': icon(`<circle cx="12" cy="12" r="10" fill="#facc15" ${O}/><circle cx="12" cy="12" r="6" fill="#fde047" ${O}/>`),
+                '🏆': icon(`<path d="M7 5H3c0 4 2 6 5 6M17 5h4c0 4-2 6-5 6" fill="none" ${O}/><path d="M7 3h10v6a5 5 0 0 1-10 0zM10 14h4v4h3v3H7v-3h3z" fill="#facc15" ${O}/>`),
+                '📅': icon(`<rect x="3" y="5" width="18" height="16" rx="3" fill="#fff" ${O}/><path d="M3 10h18" ${O}/><path d="M8 3v4M16 3v4" ${O}/><rect x="13" y="13" width="4" height="4" fill="#EE2424"/>`),
+                '✅': icon(`<rect x="2" y="2" width="20" height="20" rx="6" fill="#4ade80" ${O}/><path d="M7 12l3.5 3.5L17 9" fill="none" ${O}/>`),
+                '✓': icon(line('M4 13l5 5L20 7')),
+                '←': icon(line('M20 12H5M11 5l-7 7 7 7')),
+                '🇺🇸': flag(rect(1, 4, 22, 16, '#fff') + [4, 8.6, 13.2, 17.8].map(y => rect(1, y, 22, 2.2, '#dc2626')).join('') + rect(1, 4, 11, 9, '#1e3a8a')),
+                '🇪🇸': flag(rect(1, 4, 22, 16, '#dc2626') + rect(1, 8, 22, 8, '#facc15')),
+                '🇫🇷': flag(cols('#1d4ed8', '#fff', '#dc2626')),
+                '🇩🇪': flag(rows('#111', '#dc2626', '#facc15')),
+                '🇮🇹': flag(cols('#15803d', '#fff', '#dc2626')),
+                '🇵🇹': flag(rect(1, 4, 22, 16, '#dc2626') + rect(1, 4, 9, 16, '#15803d') + '<circle cx="10" cy="12" r="3.5" fill="#facc15"/>'),
+                '🇯🇵': flag(rect(1, 4, 22, 16, '#fff') + '<circle cx="12" cy="12" r="4.5" fill="#dc2626"/>'),
+                '🇰🇷': flag(rect(1, 4, 22, 16, '#fff') + '<path d="M7.5 12a4.5 4.5 0 0 1 9 0z" fill="#dc2626"/><path d="M7.5 12a4.5 4.5 0 0 0 9 0z" fill="#1d4ed8"/>'),
+                '🇨🇳': flag(rect(1, 4, 22, 16, '#dc2626') + '<path d="M7 6l1.2 3.4-3-2.1h3.6l-3 2.1z" fill="#facc15"/>'),
+                '🇷🇺': flag(rows('#fff', '#1d4ed8', '#dc2626'))
+            };
+            const split = new RegExp(`(${Object.keys(ICONS).join('|')})`, 'u');
+            const swap = root => {
+                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), found = [];
+                for (let n = root.nodeType === 3 ? root : walker.nextNode(); n; n = walker.nextNode()) {
+                    if (split.test(n.nodeValue) && !/^(SCRIPT|STYLE)$/.test(n.parentNode?.nodeName)) found.push(n);
+                }
+                found.forEach(n => {
+                    const frag = document.createDocumentFragment();
+                    n.nodeValue.split(split).forEach(part => {
+                        if (ICONS[part]) frag.appendChild(document.createRange().createContextualFragment(ICONS[part]));
+                        else if (part) frag.appendChild(document.createTextNode(part));
+                    });
+                    n.replaceWith(frag);
+                });
+            };
+            new MutationObserver(list => list.forEach(m => {
+                if (m.type === 'characterData') swap(m.target);
+                else m.addedNodes.forEach(n => { if (n.isConnected) swap(n); });
+            })).observe(document.body, { childList: true, subtree: true, characterData: true });
+            swap(document.body);
+        })();
+
+        /* HOLD TO PREVIEW: hides the menu while the button is held down */
+        (() => {
+            const peek = document.createElement('button');
+            peek.type = 'button'; peek.id = 'btn-peek'; peek.className = 'chunky-btn chunky-btn-accent';
+            peek.textContent = tr().holdPreview;
+            document.getElementById('view-shaders').appendChild(peek);
+            const look = on => { document.getElementById('menu-screen').style.opacity = on ? '0' : ''; };
+            peek.addEventListener('pointerdown', e => { e.preventDefault(); peek.setPointerCapture?.(e.pointerId); look(true); });
+            ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(type => peek.addEventListener(type, () => look(false)));
+            peek.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') look(true); });
+            peek.addEventListener('keyup', () => look(false));
+            peek.addEventListener('contextmenu', e => e.preventDefault());
+        })();
+
+        /* Pages for the big grids, and shrink-to-fit for short screens */
+        (() => {
+            const PER_PAGE = 9;
+            ['shader-grid', 'bg-grid', 'back-grid', 'ach-list'].forEach(id => {
+                const grid = document.getElementById(id), pager = document.createElement('div');
+                pager.className = 'pager';
+                pager.innerHTML = '<button type="button" class="chunky-btn" aria-label="Previous page">‹</button><span></span><button type="button" class="chunky-btn" aria-label="Next page">›</button>';
+                if (id === 'ach-list') grid.before(pager); else grid.parentElement.prepend(pager); // above the grid, so its height never moves the arrows
+                const [prev, next] = pager.querySelectorAll('button'), label = pager.querySelector('span');
+                let page = 0, tallest = 0, swipe = null;
+                const per = id === 'ach-list' ? 6 : PER_PAGE;
+                const show = () => {
+                    const pages = Math.max(1, Math.ceil(grid.children.length / per));
+                    page = (page + pages) % pages;
+                    [...grid.children].forEach((el, i) => { el.style.display = Math.floor(i / per) === page ? '' : 'none'; });
+                    label.textContent = matchMedia('(pointer: coarse)').matches
+                        ? Array.from({ length: pages }, (_, i) => i === page ? '●' : '○').join(' ')
+                        : `${page + 1} / ${pages}`;
+                    // hold the tallest page's height so the swipe area doesn't shrink
+                    tallest = Math.max(tallest, grid.offsetHeight);
+                    if (tallest) grid.style.minHeight = `${tallest}px`;
+                };
+                prev.addEventListener('click', () => { SoundFX.pickup(); page--; show(); });
+                next.addEventListener('click', () => { SoundFX.pickup(); page++; show(); });
+                new MutationObserver(show).observe(grid, { childList: true });
+
+                const area = grid.parentElement;
+                area.classList.add('swipe-area');
+                area.addEventListener('touchstart', e => {
+                    swipe = e.target.closest('input') || e.touches.length > 1 ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0 };
+                }, { passive: true });
+                area.addEventListener('touchmove', e => {
+                    if (!swipe) return;
+                    const dx = e.touches[0].clientX - swipe.x;
+                    if (Math.abs(dx) < Math.abs(e.touches[0].clientY - swipe.y)) return;
+                    swipe.dx = dx; grid.style.transform = `translateX(${dx}px)`; // page follows the finger
+                }, { passive: true });
+                const release = () => {
+                    if (!swipe) return;
+                    const { dx } = swipe; swipe = null;
+                    grid.style.transform = '';
+                    if (Math.abs(dx) < 50) return;
+                    page += dx < 0 ? 1 : -1; show(); SoundFX.pickup();
+                    grid.animate?.([{ transform: `translateX(${dx < 0 ? 60 : -60}px)`, opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 160, easing: 'ease-out' });
+                };
+                area.addEventListener('touchend', release);
+                area.addEventListener('touchcancel', release);
+                show();
+            });
+
+        })();
+    </script>
+</body>
+</html>
