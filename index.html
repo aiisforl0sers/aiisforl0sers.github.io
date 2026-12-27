@@ -749,6 +749,9 @@
             box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35);
             opacity: 0;
             pointer-events: none;
+            width: max-content;
+            max-width: calc(100vw - 24px);
+            text-align: center;
             transition: opacity 0.2s ease, transform 0.2s ease;
             z-index: 3050;
             white-space: nowrap;
@@ -887,7 +890,7 @@
 
                 <!-- Play / resume panel -->
                 <div id="daily-panel" class="menu-card p-4 flex-col gap-3 w-full text-center" style="display:none">
-                    <h2 class="text-2xl font-bold">📅 Daily</h2>
+                    <h2 id="daily-title" class="text-2xl font-bold">📅 Daily</h2>
                     <p id="daily-info" class="font-bold"></p>
                     <button id="btn-daily-play" class="chunky-btn chunky-btn-green w-full min-h-[62px] text-xl"></button>
                 </div>
@@ -1554,6 +1557,119 @@
         Object.entries({"en": ["Game", "Look & Sound"], "es": ["Juego", "Imagen y sonido"], "fr": ["Jeu", "Image et son"], "de": ["Spiel", "Optik & Ton"], "it": ["Gioco", "Aspetto e audio"], "pt": ["Jogo", "Visual e som"], "ja": ["ゲーム", "表示とサウンド"], "ko": ["게임", "화면 및 소리"], "zh": ["游戏", "画面与声音"], "ru": ["Игра", "Вид и звук"]}).forEach(([code, [groupGame, groupLook]]) => Object.assign(I18N[code], { groupGame, groupLook }));
 
         /* =========================================================================
+           TRANSLATIONS FOR CHALLENGES, ACHIEVEMENTS, COLLECTION AND PROMPTS
+           items: UNLOCKS order. ach: ACHIEVEMENTS order.
+           ========================================================================= */
+        const L10N = (() => {
+            const list = s => s.split('|');
+            // Order of the plain UI strings in each language's "ui" list
+            const UI = ['daily', 'weekly', 'normalGame', 'startOver', 'startOverQ', 'startOverBody', 'challenges', 'achievements', 'doneToday', 'beaten',
+                'backgrounds', 'cardBacks', 'classic', 'classicFelt', 'buy', 'cancel', 'tapToBuy', 'collectFirst', 'collectedAll', 'unlockedLbl', 'tooSlow', 'replay',
+                'onePass', 'holdPreview', 'navTrophies', 'navSettings', 'champion', 'webglNo', 'webglLost', 'shaderFail', 'collectAll'];
+            // Order of the templates: games played, games won, wins in a row, cards home, win, no hints, no undo, under N minutes, draw 3,
+            // daily, day streak, score, hold coins, own items, 10+ minutes, move limit, no help, all hints, weekly challenges, buy title, buy price
+            const HOW = ['played', 'won', 'row', 'cards', 'win', 'nohint', 'noundo', 'under', 'draw3', 'daily', 'days', 'score', 'hold', 'own', 'slow', 'lean', 'pure', 'help', 'weekly', 'buyQ', 'buyBody'];
+            const RULES = ['noundo', 'onepass', 'nohint', 'draw3', 'clock'];
+            const pack = d => {
+                const out = {}, how = {};
+                UI.forEach((k, i) => out[k] = list(d.ui)[i]);
+                HOW.forEach((k, i) => { const s = list(d.how)[i]; how[k] = (a, b) => s.replace('{a}', a).replace('{b}', b); });
+                out.how = how;
+                out.items = list(d.items); out.ach = list(d.ach);
+                out.rules = Object.fromEntries(RULES.map((k, i) => [k, list(d.rules)[i].split('~')]));
+                out.fx = list(d.fx); // descriptions: noir, negative, candy, champion
+                return out;
+            };
+            return Object.fromEntries(Object.entries({
+                en: {
+                    ui: 'Daily|Weekly|Normal Game|Start Over|Start over?|This week’s deal starts again from the beginning|Challenges|Achievements|Done today|Beaten|Backgrounds|Card Backs|Classic|Classic Felt|Buy|Cancel|tap a locked item to buy it|Collect everything else to earn this|You collected everything! Champion rewards unlocked|Unlocked|Too slow for the weekly reward. Try again!|Replay — no rewards this time|One Pass: no second trip through the deck|Hold to Preview|Trophies|Settings|CHAMPION!|WebGL is not available|WebGL context lost|This effect could not start|Collect everything',
+                    how: 'Games played: {a}|Games won: {a}|Win {a} in a row|{a} cards on foundations in one game|Win a game|Win without hints|Win without undo|Win in under {a} minutes|Win a draw-3 game|Win a daily deal|{a}-day daily streak|Score {a} in one game|Hold {a} coins|Unlock {a} items|Win after 10 minutes or more|Win in 120 moves or fewer|Win with no hints or undo|Win after using all 5 hints|Weekly challenges beaten: {a}|Buy {a}?|{a} of your {b} coins',
+                    items: 'Cherry Wood|Slate|Lagoon|Coffee|Lavender|Crimson|Forest|Tangerine|Arctic|Plum|Charcoal|Neon Night|Rose Gold|Emerald City|Lava|Galaxy|Cotton Candy|Golden Hour|Ocean Wave|Bumblebee|Watermelon|Checkmate|Peach Fizz|Denim|Picnic|Flamingo|Jungle|Arcade|Cocoa|Iceberg|Pumpkin|Ladybug|Cosmic|Candy Cane|Toxic|Royal Guard|Ruby|Obsidian|Deep Ocean|Sunset|Midnight|Bubblegum|Royal Velvet|Pixelated|CRT Arcade|Game Boy|VHS Glitch|Halftone|Ink Sketch|Thermal|Night Vision|Vaporwave|Holo Foil|Underwater|Cherry Pop|Mint Stripe|Grape Soda|Gold Rush|Noir|Negative|Candy Swirl|Champion Crown|Golden Age|Champion Gold',
+                    ach: 'Warming Up|First Win|No Help Needed|No Take-Backs|Speed Demon|Triple Threat|Daily Victory|Regular|Getting Good|Card Shark|Table Boss|High Roller|Solitaire Legend|First Deal|Regular Dealer|Card Fan|Can’t Stop|Lives Here|Back to Back|Hat Trick|On Fire|Unstoppable|Two-Day Habit|Three-Peat|Devoted|Calendar King|Halfway There|So Close|Point Maker|Point Machine|Point Master|Piggy Bank|Money Bags|Treasure Hoard|Collector|Decorator|Completionist|Quick Draw|Blitz|Slow and Steady|Efficient|Flawless|Friendly Help|Challenger|Monthly Master|Season Champion',
+                    rules: 'No Take-Backs~Undo is turned off|One Pass~Go through the deck only once|Blind Faith~Hints are turned off|Triple Draw~You draw three cards at a time|Beat the Clock~Win within 8 minutes for the reward',
+                    fx: 'High-contrast black and white|Inverted colors|Swirling candy tint|Shimmering champion gold'
+                },
+                es: {
+                    ui: 'Diario|Semanal|Partida normal|Reiniciar|¿Reiniciar?|La partida de esta semana vuelve a empezar desde el principio|Desafíos|Logros|Hecho hoy|Superado|Fondos|Reversos|Clásico|Tapete clásico|Comprar|Cancelar|toca un artículo bloqueado para comprarlo|Consigue todo lo demás para ganar esto|¡Lo tienes todo! Premios de campeón desbloqueados|Desbloqueado|Demasiado lento para el premio semanal. ¡Inténtalo otra vez!|Repetición: sin premios esta vez|Una pasada: no se puede repasar el mazo|Mantén para ver|Trofeos|Ajustes|¡CAMPEÓN!|WebGL no está disponible|Se perdió el contexto WebGL|No se pudo iniciar este efecto|Consíguelo todo',
+                    how: 'Partidas jugadas: {a}|Partidas ganadas: {a}|Gana {a} seguidas|{a} cartas en las bases en una partida|Gana una partida|Gana sin pistas|Gana sin deshacer|Gana en menos de {a} minutos|Gana robando de 3|Gana una partida diaria|Racha diaria de {a} días|Consigue {a} puntos en una partida|Ten {a} monedas|Desbloquea {a} artículos|Gana tras 10 minutos o más|Gana en 120 movimientos o menos|Gana sin pistas ni deshacer|Gana usando las 5 pistas|Desafíos semanales superados: {a}|¿Comprar {a}?|{a} de tus {b} monedas',
+                    items: 'Cerezo|Pizarra|Laguna|Café|Lavanda|Carmesí|Bosque|Mandarina|Ártico|Ciruela|Carbón|Noche de neón|Oro rosa|Ciudad esmeralda|Lava|Galaxia|Algodón de azúcar|Hora dorada|Ola marina|Abejorro|Sandía|Jaque mate|Burbujas de melocotón|Vaquero|Pícnic|Flamenco|Jungla|Recreativa|Cacao|Iceberg|Calabaza|Mariquita|Cósmico|Bastón de caramelo|Tóxico|Guardia real|Rubí|Obsidiana|Océano profundo|Atardecer|Medianoche|Chicle|Terciopelo real|Pixelado|Arcade CRT|Game Boy|VHS Glitch|Semitono|Boceto de tinta|Térmico|Visión nocturna|Vaporwave|Holo brillo|Bajo el agua|Cereza pop|Rayas de menta|Refresco de uva|Fiebre del oro|Noir|Negativo|Remolino dulce|Corona de campeón|Edad dorada|Oro de campeón',
+                    ach: 'Calentando|Primera victoria|Sin ayuda|Sin vuelta atrás|Rayo veloz|Triple amenaza|Victoria diaria|Habitual|Vas mejorando|Tahúr|Jefe de la mesa|Gran apostador|Leyenda del solitario|Primer reparto|Repartidor habitual|Fan de las cartas|No puedo parar|Vivo aquí|Doblete|Triplete|En racha|Imparable|Hábito de dos días|Triple corona|Devoción|Rey del calendario|A medio camino|Casi|Sumando puntos|Máquina de puntos|Maestro de puntos|Hucha|Ricachón|Tesoro|Coleccionista|Decorador|Completista|Mano rápida|Relámpago|Sin prisa|Eficiente|Impecable|Una ayudita|Retador|Maestro del mes|Campeón de temporada',
+                    rules: 'Sin vuelta atrás~Deshacer está desactivado|Una pasada~Recorre el mazo una sola vez|Fe ciega~Las pistas están desactivadas|Triple robo~Robas tres cartas cada vez|Contrarreloj~Gana en 8 minutos para el premio',
+                    fx: 'Blanco y negro de alto contraste|Colores invertidos|Tinte de caramelo en espiral|Oro de campeón reluciente'
+                },
+                fr: {
+                    ui: 'Quotidien|Hebdo|Partie normale|Recommencer|Recommencer ?|La donne de la semaine repart du début|Défis|Succès|Réussi aujourd’hui|Réussi|Fonds|Dos de cartes|Classique|Tapis classique|Acheter|Annuler|touchez un article verrouillé pour l’acheter|Obtenez tout le reste pour le gagner|Vous avez tout ! Récompenses de champion débloquées|Débloqué|Trop lent pour la récompense hebdo. Réessayez !|Partie rejouée : pas de récompense|Un seul passage : la pioche ne se retourne pas|Maintenir pour voir|Trophées|Réglages|CHAMPION !|WebGL n’est pas disponible|Contexte WebGL perdu|Impossible de lancer cet effet|Obtenez tout',
+                    how: 'Parties jouées : {a}|Parties gagnées : {a}|Gagnez {a} fois de suite|{a} cartes aux fondations en une partie|Gagnez une partie|Gagnez sans indice|Gagnez sans annuler|Gagnez en moins de {a} minutes|Gagnez en tirant 3|Gagnez une donne du jour|Série quotidienne de {a} jours|Marquez {a} points en une partie|Possédez {a} pièces|Débloquez {a} articles|Gagnez après 10 minutes ou plus|Gagnez en 120 coups maximum|Gagnez sans indice ni annulation|Gagnez après avoir utilisé les 5 indices|Défis hebdo réussis : {a}|Acheter {a} ?|{a} sur vos {b} pièces',
+                    items: 'Merisier|Ardoise|Lagon|Café|Lavande|Cramoisi|Forêt|Mandarine|Arctique|Prune|Anthracite|Nuit néon|Or rose|Cité d’émeraude|Lave|Galaxie|Barbe à papa|Heure dorée|Vague|Bourdon|Pastèque|Échec et mat|Pétillant pêche|Denim|Pique-nique|Flamant rose|Jungle|Arcade|Cacao|Iceberg|Citrouille|Coccinelle|Cosmique|Sucre d’orge|Toxique|Garde royale|Rubis|Obsidienne|Grand océan|Coucher de soleil|Minuit|Bubble-gum|Velours royal|Pixelisé|CRT Arcade|Game Boy|VHS Glitch|Trame BD|Croquis à l’encre|Thermique|Vision nocturne|Vaporwave|Hologramme|Sous l’eau|Cerise pop|Rayures menthe|Soda raisin|Ruée vers l’or|Noir|Négatif|Tourbillon sucré|Couronne de champion|Âge d’or|Or de champion',
+                    ach: 'Échauffement|Première victoire|Sans aide|Sans retour|Éclair|Triple menace|Victoire du jour|Habitué|Ça progresse|As des cartes|Roi de la table|Flambeur|Légende du solitaire|Première donne|Donneur assidu|Fan de cartes|Accro|Comme chez soi|Doublé|Coup du chapeau|En feu|Inarrêtable|Deux jours de suite|Passe de trois|Fidèle|Roi du calendrier|À mi-chemin|Tout près|Marqueur|Machine à points|Maître des points|Tirelire|Sacs d’or|Trésor|Collectionneur|Décorateur|Perfectionniste|Main rapide|Blitz|Lent mais sûr|Efficace|Sans faute|Coup de pouce|Challenger|Maître du mois|Champion de saison',
+                    rules: 'Sans retour~Annulation désactivée|Un seul passage~La pioche ne se parcourt qu’une fois|Foi aveugle~Indices désactivés|Triple pioche~Vous tirez trois cartes à la fois|Contre la montre~Gagnez en 8 minutes pour la récompense',
+                    fx: 'Noir et blanc contrasté|Couleurs inversées|Teinte bonbon tourbillonnante|Or de champion scintillant'
+                },
+                de: {
+                    ui: 'Täglich|Woche|Normales Spiel|Neu starten|Neu starten?|Das Wochenspiel beginnt wieder von vorn|Herausforderungen|Erfolge|Heute geschafft|Geschafft|Hintergründe|Kartenrücken|Klassik|Klassischer Filz|Kaufen|Abbrechen|zum Kaufen ein gesperrtes Teil antippen|Erst alles andere sammeln|Alles gesammelt! Champion-Belohnungen freigeschaltet|Freigeschaltet|Zu langsam für die Wochenbelohnung. Nochmal!|Wiederholung – diesmal ohne Belohnung|Ein Durchgang: kein zweites Mal durch den Stapel|Halten für Vorschau|Trophäen|Optionen|CHAMPION!|WebGL ist nicht verfügbar|WebGL-Kontext verloren|Effekt konnte nicht gestartet werden|Alles sammeln',
+                    how: 'Gespielte Spiele: {a}|Gewonnene Spiele: {a}|{a} Siege in Folge|{a} Karten auf der Ablage in einem Spiel|Gewinne ein Spiel|Gewinne ohne Tipps|Gewinne ohne Zurücknehmen|Gewinne in unter {a} Minuten|Gewinne ein Ziehe-3-Spiel|Gewinne ein Tagesspiel|Tagesserie von {a} Tagen|{a} Punkte in einem Spiel|Besitze {a} Münzen|Schalte {a} Teile frei|Gewinne nach 10 Minuten oder mehr|Gewinne mit höchstens 120 Zügen|Gewinne ohne Tipps und Zurück|Gewinne nach allen 5 Tipps|Geschaffte Wochenaufgaben: {a}|{a} kaufen?|{a} von deinen {b} Münzen',
+                    items: 'Kirschholz|Schiefer|Lagune|Kaffee|Lavendel|Karmesin|Wald|Mandarine|Arktis|Pflaume|Anthrazit|Neonnacht|Roségold|Smaragdstadt|Lava|Galaxie|Zuckerwatte|Goldene Stunde|Meereswelle|Hummel|Wassermelone|Schachmatt|Pfirsichbrause|Denim|Picknick|Flamingo|Dschungel|Spielhalle|Kakao|Eisberg|Kürbis|Marienkäfer|Kosmos|Zuckerstange|Giftig|Königsgarde|Rubin|Obsidian|Tiefsee|Sonnenuntergang|Mitternacht|Kaugummi|Königssamt|Pixelig|CRT Arcade|Game Boy|VHS Glitch|Raster|Tintenskizze|Thermal|Nachtsicht|Vaporwave|Holo-Folie|Unterwasser|Kirsch-Pop|Minzstreifen|Traubenlimo|Goldrausch|Noir|Negativ|Bonbonwirbel|Champion-Krone|Goldenes Zeitalter|Champion-Gold',
+                    ach: 'Aufwärmen|Erster Sieg|Ohne Hilfe|Kein Zurück|Tempoteufel|Dreifache Gefahr|Tagessieg|Stammgast|Es wird|Kartenhai|Tischchef|Hochstapler|Solitär-Legende|Erstes Blatt|Fleißiger Geber|Kartenfan|Nicht zu stoppen|Wohnt hier|Doppelsieg|Hattrick|Heißer Lauf|Unaufhaltsam|Zwei-Tage-Gewohnheit|Dreierpack|Treu ergeben|Kalenderkönig|Halbzeit|Ganz knapp|Punktesammler|Punktemaschine|Punktemeister|Sparschwein|Geldsäcke|Schatzkammer|Sammler|Dekorateur|Komplettist|Schnelle Hand|Blitz|Immer mit der Ruhe|Effizient|Makellos|Kleine Hilfe|Herausforderer|Monatsmeister|Saisonchampion',
+                    rules: 'Kein Zurück~Zurücknehmen ist aus|Ein Durchgang~Nur einmal durch den Stapel|Blindes Vertrauen~Tipps sind aus|Dreierzug~Du ziehst drei Karten auf einmal|Gegen die Uhr~Gewinne in 8 Minuten für die Belohnung',
+                    fx: 'Kontrastreiches Schwarzweiß|Invertierte Farben|Wirbelnder Bonbonton|Schimmerndes Champion-Gold'
+                },
+                it: {
+                    ui: 'Giornaliera|Settimanale|Partita normale|Ricomincia|Ricominciare?|La partita della settimana riparte dall’inizio|Sfide|Obiettivi|Fatta oggi|Superata|Sfondi|Dorsi|Classico|Feltro classico|Compra|Annulla|tocca un oggetto bloccato per comprarlo|Ottieni tutto il resto per averlo|Hai tutto! Premi campione sbloccati|Sbloccato|Troppo lento per il premio settimanale. Riprova!|Replica: nessun premio stavolta|Un solo giro: il mazzo non si ripassa|Tieni premuto per vedere|Trofei|Opzioni|CAMPIONE!|WebGL non disponibile|Contesto WebGL perso|Impossibile avviare l’effetto|Ottieni tutto',
+                    how: 'Partite giocate: {a}|Partite vinte: {a}|Vinci {a} di fila|{a} carte nelle basi in una partita|Vinci una partita|Vinci senza aiuti|Vinci senza annullare|Vinci in meno di {a} minuti|Vinci pescando 3|Vinci una partita giornaliera|Serie giornaliera di {a} giorni|Fai {a} punti in una partita|Possiedi {a} monete|Sblocca {a} oggetti|Vinci dopo 10 minuti o più|Vinci in 120 mosse o meno|Vinci senza aiuti né annulla|Vinci usando tutti i 5 aiuti|Sfide settimanali superate: {a}|Comprare {a}?|{a} delle tue {b} monete',
+                    items: 'Ciliegio|Ardesia|Laguna|Caffè|Lavanda|Cremisi|Foresta|Mandarino|Artico|Prugna|Antracite|Notte al neon|Oro rosa|Città di smeraldo|Lava|Galassia|Zucchero filato|Ora d’oro|Onda|Calabrone|Anguria|Scacco matto|Frizz alla pesca|Denim|Picnic|Fenicottero|Giungla|Sala giochi|Cacao|Iceberg|Zucca|Coccinella|Cosmico|Bastoncino di zucchero|Tossico|Guardia reale|Rubino|Ossidiana|Oceano profondo|Tramonto|Mezzanotte|Gomma da masticare|Velluto reale|Pixelato|CRT Arcade|Game Boy|VHS Glitch|Mezzitoni|Schizzo a china|Termico|Visione notturna|Vaporwave|Olografico|Subacqueo|Ciliegia pop|Righe menta|Soda all’uva|Corsa all’oro|Noir|Negativo|Vortice di caramella|Corona del campione|Età dell’oro|Oro del campione',
+                    ach: 'Riscaldamento|Prima vittoria|Senza aiuto|Niente ripensamenti|Fulmine|Tripla minaccia|Vittoria del giorno|Assiduo|Stai migliorando|Squalo delle carte|Boss del tavolo|Grande giocatore|Leggenda del solitario|Prima mano|Mazziere abituale|Fan delle carte|Non mi fermo|Ci abito|Doppietta|Tripletta|In fiamme|Inarrestabile|Due giorni di fila|Tris|Devoto|Re del calendario|A metà strada|Così vicino|Segnapunti|Macchina da punti|Maestro dei punti|Salvadanaio|Sacchi di soldi|Tesoro|Collezionista|Arredatore|Completista|Mano svelta|Lampo|Piano ma sicuro|Efficiente|Impeccabile|Un aiutino|Sfidante|Maestro del mese|Campione di stagione',
+                    rules: 'Niente ripensamenti~Annulla è disattivato|Un solo giro~Scorri il mazzo una sola volta|Fede cieca~Gli aiuti sono disattivati|Tripla pesca~Peschi tre carte alla volta|Contro il tempo~Vinci entro 8 minuti per il premio',
+                    fx: 'Bianco e nero ad alto contrasto|Colori invertiti|Sfumatura caramella a vortice|Oro del campione scintillante'
+                },
+                pt: {
+                    ui: 'Diário|Semanal|Jogo normal|Recomeçar|Recomeçar?|O jogo desta semana volta ao início|Desafios|Conquistas|Feito hoje|Vencido|Fundos|Versos|Clássico|Feltro clássico|Comprar|Cancelar|toque num item bloqueado para comprar|Junte todo o resto para ganhar este|Você juntou tudo! Prêmios de campeão liberados|Liberado|Lento demais para o prêmio semanal. Tente de novo!|Repetição: sem prêmios desta vez|Uma passada: sem segunda volta no monte|Segure para ver|Troféus|Ajustes|CAMPEÃO!|WebGL não disponível|Contexto WebGL perdido|Não foi possível iniciar o efeito|Junte tudo',
+                    how: 'Jogos jogados: {a}|Jogos vencidos: {a}|Vença {a} seguidos|{a} cartas nas bases em um jogo|Vença um jogo|Vença sem dicas|Vença sem desfazer|Vença em menos de {a} minutos|Vença comprando 3|Vença um jogo diário|Sequência diária de {a} dias|Faça {a} pontos em um jogo|Tenha {a} moedas|Libere {a} itens|Vença após 10 minutos ou mais|Vença em até 120 jogadas|Vença sem dicas nem desfazer|Vença usando as 5 dicas|Desafios semanais vencidos: {a}|Comprar {a}?|{a} das suas {b} moedas',
+                    items: 'Cerejeira|Ardósia|Lagoa|Café|Lavanda|Carmesim|Floresta|Tangerina|Ártico|Ameixa|Carvão|Noite neon|Ouro rosé|Cidade esmeralda|Lava|Galáxia|Algodão-doce|Hora dourada|Onda do mar|Mamangava|Melancia|Xeque-mate|Soda de pêssego|Jeans|Piquenique|Flamingo|Selva|Fliperama|Cacau|Iceberg|Abóbora|Joaninha|Cósmico|Bengala doce|Tóxico|Guarda real|Rubi|Obsidiana|Oceano profundo|Pôr do sol|Meia-noite|Chiclete|Veludo real|Pixelado|CRT Arcade|Game Boy|VHS Glitch|Meio-tom|Esboço a tinta|Térmico|Visão noturna|Vaporwave|Holo Foil|Subaquático|Cereja pop|Listras de menta|Soda de uva|Corrida do ouro|Noir|Negativo|Redemoinho doce|Coroa de campeão|Era dourada|Ouro de campeão',
+                    ach: 'Aquecendo|Primeira vitória|Sem ajuda|Sem volta|Veloz|Ameaça tripla|Vitória do dia|Frequente|Melhorando|Fera das cartas|Dono da mesa|Grande apostador|Lenda da paciência|Primeira mão|Carteador assíduo|Fã de cartas|Não paro|Mora aqui|Dobradinha|Trinca|Pegando fogo|Imparável|Hábito de dois dias|Tri diário|Dedicação|Rei do calendário|Metade do caminho|Quase lá|Pontuador|Máquina de pontos|Mestre dos pontos|Cofrinho|Sacos de dinheiro|Tesouro|Colecionador|Decorador|Completista|Mão rápida|Relâmpago|Devagar e sempre|Eficiente|Impecável|Uma ajudinha|Desafiante|Mestre do mês|Campeão da temporada',
+                    rules: 'Sem volta~Desfazer está desligado|Uma passada~Passe pelo monte só uma vez|Fé cega~Dicas desligadas|Compra tripla~Você compra três cartas por vez|Contra o relógio~Vença em 8 minutos para ganhar o prêmio',
+                    fx: 'Preto e branco de alto contraste|Cores invertidas|Tom de doce em redemoinho|Ouro de campeão cintilante'
+                },
+                ja: {
+                    ui: 'デイリー|ウィークリー|通常ゲーム|最初から|最初からやり直しますか？|今週の配りを最初からやり直します|チャレンジ|実績|今日は達成|達成|背景|カード裏|クラシック|クラシックフェルト|購入|キャンセル|ロック中のアイテムをタップで購入|他をすべて集めると獲得|コンプリート！チャンピオン報酬を解除|解除|週間報酬には時間オーバー。もう一度！|再プレイ：今回は報酬なし|一巡のみ：山札は戻せません|長押しでプレビュー|トロフィー|設定|チャンピオン！|WebGLは使えません|WebGLが中断されました|エフェクトを開始できません|すべて集める',
+                    how: 'プレイ数：{a}|勝利数：{a}|{a}連勝する|1ゲームで組札に{a}枚|1回勝つ|ヒントなしで勝つ|戻すなしで勝つ|{a}分未満で勝つ|3枚引きで勝つ|デイリーで勝つ|デイリー{a}日連続|1ゲームで{a}点|コインを{a}枚持つ|アイテムを{a}個解除|10分以上かけて勝つ|120手以内で勝つ|ヒントも戻すも使わず勝つ|ヒント5回すべて使って勝つ|週間チャレンジ達成：{a}|{a}を購入しますか？|所持コイン{b}枚から{a}枚',
+                    items: 'チェリーウッド|スレート|ラグーン|コーヒー|ラベンダー|深紅|森|みかん|北極|プラム|炭|ネオンナイト|ローズゴールド|エメラルドシティ|溶岩|銀河|わたあめ|黄金の時間|波|マルハナバチ|スイカ|チェックメイト|ピーチソーダ|デニム|ピクニック|フラミンゴ|ジャングル|アーケード|ココア|氷山|かぼちゃ|てんとう虫|宇宙|キャンディケイン|毒|近衛兵|ルビー|黒曜石|深海|夕焼け|真夜中|風船ガム|ロイヤルベルベット|ドット絵|CRT画面|ゲームボーイ|VHSノイズ|網点コミック|インク画|サーマル|暗視スコープ|ヴェイパー|ホロ加工|水中|チェリーポップ|ミントストライプ|グレープソーダ|ゴールドラッシュ|ノワール|反転|キャンディ渦|王者の冠|黄金時代|王者の金',
+                    ach: '準備運動|初勝利|助けいらず|待ったなし|スピード狂|三重の脅威|今日の勝者|常連|上達中|カードの達人|卓の主|大勝負師|ソリティアの伝説|初めての配り|配りの常連|カード好き|止まらない|ここが我が家|連勝|ハットトリック|絶好調|無敵|2日の習慣|3日連続|熱心|カレンダー王|折り返し|あと少し|得点係|得点マシン|得点王|貯金箱|金持ち|宝の山|収集家|飾り職人|コンプ勢|早撃ち|電光石火|急がば回れ|効率的|完璧|ちょっと手助け|挑戦者|月間マスター|シーズン王者',
+                    rules: '待ったなし~戻すは使えません|一巡のみ~山札は一度だけ|盲信~ヒントは使えません|3枚引き~一度に3枚引きます|時間との勝負~8分以内に勝つと報酬',
+                    fx: '高コントラストの白黒|色を反転|渦巻くキャンディ色|きらめく王者の金'
+                },
+                ko: {
+                    ui: '일일|주간|일반 게임|처음부터|처음부터 다시 할까요?|이번 주 게임을 처음부터 다시 시작합니다|도전|업적|오늘 완료|성공|배경|카드 뒷면|클래식|클래식 펠트|구매|취소|잠긴 항목을 눌러 구매|나머지를 모두 모으면 획득|모두 수집! 챔피언 보상 해제|해제|시간 초과로 주간 보상 없음. 다시 도전!|다시 플레이: 이번엔 보상 없음|한 번만: 더미를 다시 돌릴 수 없음|길게 눌러 미리보기|트로피|설정|챔피언!|WebGL을 사용할 수 없음|WebGL 연결 끊김|효과를 시작할 수 없음|모두 수집',
+                    how: '플레이한 게임: {a}|승리한 게임: {a}|{a}연승하기|한 게임에서 {a}장 완성 더미에 올리기|게임에서 승리|힌트 없이 승리|취소 없이 승리|{a}분 안에 승리|3장 뽑기로 승리|일일 게임 승리|일일 {a}일 연속|한 게임에서 {a}점|코인 {a}개 보유|항목 {a}개 해제|10분 이상 걸려 승리|120번 이내로 승리|힌트와 취소 없이 승리|힌트 5개 모두 쓰고 승리|주간 도전 성공: {a}|{a} 구매할까요?|보유 코인 {b}개 중 {a}개',
+                    items: '체리우드|슬레이트|라군|커피|라벤더|진홍|숲|귤|북극|자두|숯|네온 나이트|로즈 골드|에메랄드 시티|용암|은하|솜사탕|골든 아워|파도|호박벌|수박|체크메이트|복숭아 소다|데님|피크닉|플라밍고|정글|아케이드|코코아|빙산|호박|무당벌레|우주|캔디 케인|맹독|근위대|루비|흑요석|심해|노을|한밤중|풍선껌|로열 벨벳|픽셀|CRT 아케이드|게임보이|VHS 글리치|하프톤|잉크 스케치|열화상|야간투시|베이퍼웨이브|홀로그램|물속|체리 팝|민트 줄무늬|포도 소다|골드 러시|누아르|반전|캔디 소용돌이|챔피언 왕관|황금시대|챔피언 골드',
+                    ach: '몸 풀기|첫 승리|도움 필요 없음|무르기 없음|스피드광|삼중 위협|오늘의 승리|단골|실력 상승|카드 고수|테이블 대장|큰손|솔리테어 전설|첫 판|단골 딜러|카드 팬|멈출 수 없어|여기 삶|2연승|해트트릭|불타오름|무적|이틀 습관|사흘 연속|헌신|달력의 왕|절반|거의 다|득점가|득점 기계|득점 달인|돼지 저금통|돈주머니|보물 더미|수집가|장식가|완벽 수집|빠른 손|번개|천천히 꾸준히|효율적|무결점|작은 도움|도전자|월간 달인|시즌 챔피언',
+                    rules: '무르기 없음~취소를 쓸 수 없음|한 번만~더미를 한 번만 돌립니다|맹신~힌트를 쓸 수 없음|3장 뽑기~한 번에 세 장씩 뽑습니다|시간 도전~8분 안에 이기면 보상',
+                    fx: '고대비 흑백|색상 반전|소용돌이치는 사탕빛|반짝이는 챔피언 골드'
+                },
+                zh: {
+                    ui: '每日|每周|普通牌局|重新开始|重新开始？|本周牌局将从头开始|挑战|成就|今日已完成|已通关|背景|牌背|经典|经典绒面|购买|取消|点按锁定物品即可购买|集齐其他所有物品即可获得|已全部集齐！冠军奖励已解锁|已解锁|超时，未获得每周奖励。再试一次！|重玩：本次无奖励|单轮：牌堆不能再翻第二遍|按住预览|奖杯|设置|冠军！|WebGL 不可用|WebGL 上下文丢失|无法启动该效果|全部集齐',
+                    how: '游戏局数：{a}|获胜局数：{a}|连胜{a}局|单局收入回收堆{a}张|赢得一局|不用提示获胜|不撤销获胜|{a}分钟内获胜|在发3张模式获胜|赢得一局每日牌局|每日连续{a}天|单局得分{a}|持有{a}金币|解锁{a}件物品|用时10分钟以上获胜|120步以内获胜|不用提示和撤销获胜|用完5次提示后获胜|完成每周挑战：{a}|购买{a}？|花费{a}金币（现有{b}）',
+                    items: '樱桃木|石板|泻湖|咖啡|薰衣草|绯红|森林|橘子|北极|李子|木炭|霓虹之夜|玫瑰金|翡翠城|熔岩|银河|棉花糖|黄金时刻|海浪|熊蜂|西瓜|将军|蜜桃汽水|牛仔布|野餐|火烈鸟|丛林|街机|可可|冰山|南瓜|瓢虫|宇宙|拐杖糖|剧毒|皇家卫队|红宝石|黑曜石|深海|日落|午夜|泡泡糖|皇家丝绒|像素|CRT街机|掌机绿屏|VHS故障|网点漫画|墨线素描|热成像|夜视仪|蒸汽波|镭射闪卡|水波|樱桃波普|薄荷条纹|葡萄汽水|淘金热|黑色电影|反色|糖果旋涡|冠军王冠|黄金时代|冠军金',
+                    ach: '热身|首胜|无需帮助|落子无悔|速度恶魔|三重威胁|今日胜利|常客|渐入佳境|牌场高手|桌面霸主|豪客|接龙传奇|第一局|常来发牌|纸牌迷|停不下来|以此为家|背靠背|帽子戏法|手感火热|势不可挡|两天习惯|三连|忠实玩家|日历之王|过半|就差一点|得分手|得分机器|得分大师|存钱罐|钱袋子|宝藏|收藏家|装饰师|全收集|快手|闪电战|稳扎稳打|高效|完美无瑕|小小帮助|挑战者|月度大师|赛季冠军',
+                    rules: '落子无悔~撤销已关闭|单轮~牌堆只能翻一遍|盲目自信~提示已关闭|三张发牌~每次发三张|争分夺秒~8分钟内获胜可得奖励',
+                    fx: '高对比黑白|颜色反转|旋转的糖果色调|闪耀的冠军金'
+                },
+                ru: {
+                    ui: 'Ежедневная|Неделя|Обычная игра|Заново|Начать заново?|Раздача этой недели начнётся сначала|Испытания|Достижения|Сегодня пройдено|Пройдено|Фоны|Рубашки|Классика|Классическое сукно|Купить|Отмена|нажмите на закрытый предмет, чтобы купить|Сначала соберите всё остальное|Собрано всё! Награды чемпиона открыты|Открыто|Слишком долго для недельной награды. Ещё раз!|Повтор: в этот раз без наград|Один проход: колоду нельзя пройти дважды|Удерживайте для просмотра|Кубки|Опции|ЧЕМПИОН!|WebGL недоступен|Контекст WebGL потерян|Не удалось запустить эффект|Соберите всё',
+                    how: 'Сыграно игр: {a}|Выиграно игр: {a}|Побед подряд: {a}|Карт в доме за одну игру: {a}|Выиграйте игру|Победа без подсказок|Победа без отмены|Победа быстрее, чем за {a} мин|Победа при раздаче по 3|Выиграйте ежедневную раздачу|Дней подряд: {a}|Очков за одну игру: {a}|Накопите монет: {a}|Открыто предметов: {a}|Победа через 10 минут или позже|Победа за 120 ходов или меньше|Победа без подсказок и отмен|Победа после всех 5 подсказок|Пройдено недельных испытаний: {a}|Купить «{a}»?|{a} из ваших {b} монет',
+                    items: 'Вишнёвое дерево|Сланец|Лагуна|Кофе|Лаванда|Багрянец|Лес|Мандарин|Арктика|Слива|Уголь|Неоновая ночь|Розовое золото|Изумрудный город|Лава|Галактика|Сахарная вата|Золотой час|Волна|Шмель|Арбуз|Шах и мат|Персиковая шипучка|Деним|Пикник|Фламинго|Джунгли|Аркада|Какао|Айсберг|Тыква|Божья коровка|Космос|Карамельная трость|Токсик|Королевская стража|Рубин|Обсидиан|Глубокий океан|Закат|Полночь|Жвачка|Королевский бархат|Пиксели|CRT Аркада|Game Boy|VHS Глитч|Растр|Набросок тушью|Тепловизор|Ночное видение|Вейпорвейв|Голограмма|Под водой|Вишнёвый поп|Мятная полоска|Виноградная газировка|Золотая лихорадка|Нуар|Негатив|Конфетный вихрь|Корона чемпиона|Золотой век|Золото чемпиона',
+                    ach: 'Разминка|Первая победа|Без помощи|Без возврата|Демон скорости|Тройная угроза|Победа дня|Завсегдатай|Прогресс|Картёжный ас|Хозяин стола|Крупный игрок|Легенда пасьянса|Первая раздача|Частый гость|Любитель карт|Не остановиться|Живу здесь|Дубль|Хет-трик|В ударе|Неудержимый|Два дня подряд|Три подряд|Преданность|Король календаря|На полпути|Почти|Набор очков|Машина очков|Мастер очков|Копилка|Мешки денег|Клад|Коллекционер|Декоратор|Собрал всё|Быстрая рука|Блиц|Тише едешь|Эффективно|Безупречно|Дружеская помощь|Претендент|Мастер месяца|Чемпион сезона',
+                    rules: 'Без возврата~Отмена выключена|Один проход~Колоду можно пройти только раз|Слепая вера~Подсказки выключены|По три~Карты сдаются по три|Наперегонки~Победите за 8 минут ради награды',
+                    fx: 'Контрастное чёрно-белое|Инверсия цветов|Карамельный водоворот|Мерцающее золото чемпиона'
+                }
+            }).map(([code, data]) => [code, pack(data)]));
+        })();
+        Object.keys(L10N).forEach(code => {
+            const t = I18N[code], x = L10N[code];
+            Object.assign(t, x);
+            ['noir', 'negative', 'candy', 'champion_fx'].forEach((id, i) => { t.presetDescs[id] = x.fx[i]; t.sliderLabels[id] = t.sliderLabels.off; });
+        });
+
+        /* =========================================================================
            STATISTICS
            ========================================================================= */
 
@@ -1697,6 +1813,24 @@
         // True once every ordinary item has been earned or bought
         const hasEverything = () => Object.keys(UNLOCKS).every(k => k.startsWith('champion') || unlocked.includes(k));
 
+        const itemName = id => tr().items[Object.keys(UNLOCKS).indexOf(id)] || '';
+        const achName = id => tr().ach[ACHIEVEMENTS.findIndex(a => a[0] === id)];
+        const ruleText = rule => tr().rules[rule.id];
+        // UNLOCKS hints stay in English (prices are read from them); this is what gets shown
+        const hintText = id => {
+            const hint = UNLOCKS[id].hint, n = (hint.match(/\d+/) || [])[0], how = tr().how;
+            if (!n) return tr().collectAll;
+            return (hint.includes('in a row') ? how.row : hint.startsWith('Play') ? how.played : how.won)(n);
+        };
+        const achHow = id => {
+            const how = tr().how, n = Number((id.match(/\d+/) || [])[0]);
+            const fixed = { ten: how.cards(10), first: how.win(), nohint: how.nohint(), noundo: how.noundo(), fast: how.under(3), quick: how.under(5), blitz: how.under(2),
+                three: how.draw3(), daily: how.daily(), week: how.days(7), slow: how.slow(), lean: how.lean(), pure: how.pure(), help: how.help() };
+            if (fixed[id]) return fixed[id];
+            const kind = id.replace(/\d+/, '');
+            return how[{ won: 'won', played: 'played', row: 'row', day: 'days', pile: 'cards', score: 'score', coin: 'hold', own: 'own', week: 'weekly' }[kind]](n);
+        };
+
         function saveUnlocks() {
             try { localStorage.setItem(UNLOCK_KEY, JSON.stringify({ unlocked, back: cardBack, background })); } catch (err) {}
         }
@@ -1706,8 +1840,8 @@
             if (!fresh.length) return;
             unlocked.push(...fresh); saveUnlocks();
             if (fresh.includes('champion_back')) { applyCardBack(); ShaderPipeline.refreshCards(); }
-            if (fresh.includes('champion_back')) setTimeout(() => showToast('👑 You collected everything! Champion rewards unlocked'), 2400);
-            if (!silent) setTimeout(() => showToast(`🔓 Unlocked: ${fresh.map(id => UNLOCKS[id].name).join(', ')}`), 600);
+            if (fresh.includes('champion_back')) setTimeout(() => announce(`👑 ${tr().collectedAll}`), 2400);
+            if (!silent) setTimeout(() => announce(`🔓 ${tr().unlockedLbl}: ${shortList(fresh.map(itemName))}`), 600);
             checkUnlocks(silent);
         }
 
@@ -1733,7 +1867,7 @@
                 btn.className = 'shader-option' + (id === background ? ' is-selected' : '');
                 btn.style.opacity = locked ? '0.55' : '';
                 btn.innerHTML = `<span class="shader-swatch" style="background:radial-gradient(circle at 50% 25%, ${light}, ${dark})"></span>
-                    <span>${locked ? '🔒 ' + UNLOCKS[id].hint : UNLOCKS[id]?.name || 'Classic Felt'}</span>`;
+                    <span>${locked ? '🔒 ' + hintText(id) : itemName(id) || tr().classicFelt}</span>`;
                 btn.addEventListener('click', () => {
                     SoundFX.pickup();
                     if (locked) { offerPurchase(id, renderBackgrounds); return; }
@@ -1753,7 +1887,7 @@
                 btn.className = 'shader-option' + (id === cardBack ? ' is-selected' : '');
                 btn.style.opacity = locked ? '0.55' : '';
                 btn.innerHTML = `<span class="shader-swatch" style="background:repeating-linear-gradient(${{ stripes: '0deg', bars: '90deg' }[b.pattern] || '45deg'}, ${b.inner} 0 7px, ${b.gem} 7px 10px);border-color:${b.outer}"></span>
-                    <span>${locked ? '🔒 ' + UNLOCKS[id].hint : b.name || UNLOCKS[id].name}</span>`;
+                    <span>${locked ? '🔒 ' + hintText(id) : itemName(id) || tr().classic}</span>`;
                 btn.addEventListener('click', () => {
                     SoundFX.pickup();
                     if (locked) { offerPurchase(id, renderUnlocks); return; }
@@ -1764,7 +1898,7 @@
             document.querySelectorAll('[data-shader-id]').forEach(btn => {
                 const id = btn.dataset.shaderId, locked = isLocked(id);
                 btn.style.opacity = locked ? '0.55' : '';
-                btn.querySelector('.lock-lbl').textContent = locked ? '🔒 ' + UNLOCKS[id].hint : '';
+                btn.querySelector('.lock-lbl').textContent = locked ? '🔒 ' + hintText(id) : '';
             });
         }
 
@@ -1827,32 +1961,60 @@
             ['week12', 'Season Champion', 'Beat 12 weekly challenges', 800, () => meta.weeklies >= 12]
         ];
 
+        const shortList = names => names.length > 3 ? `${names.slice(0, 3).join(', ')} +${names.length - 3}` : names.join(', ');
+
+        let earned = [], earnedTimer = null;
         function checkAchievements() {
-            ACHIEVEMENTS.forEach(([id, name, , coins, met]) => {
+            if (dealDone()) return;
+            ACHIEVEMENTS.forEach(([id, , , coins, met]) => {
                 if (meta.done.includes(id) || !met()) return;
                 meta.done.push(id); meta.coins += coins; saveMeta();
-                setTimeout(() => showToast(`🏆 ${name} +${coins} 🪙`), 900);
+                earned.push({ id, coins });
             });
+            if (!earned.length || earnedTimer) return;
+            earnedTimer = setTimeout(() => {
+                announce(`🏆 ${shortList(earned.map(e => achName(e.id)))} +${earned.reduce((n, e) => n + e.coins, 0)} 🪙`);
+                earned = []; earnedTimer = null;
+            }, 900);
         }
 
-        // Each foundation card pays once per deal, so undo can't farm coins
+        // What the current daily or weekly deal has already counted and paid (null in a normal game)
+        const dealSlot = () => state.weekly ? 'weekly' : state.daily ? 'daily' : '';
+        function dealRecord() {
+            const slot = dealSlot(); if (!slot) return null;
+            const rec = meta[`${slot}Rec`];
+            return rec && rec.key === state[slot] ? rec : { key: state[slot], paid: 0, counted: false, won: false };
+        }
+        function updateDealRecord(changes) {
+            const slot = dealSlot(); if (!slot) return;
+            meta[`${slot}Rec`] = { ...dealRecord(), ...changes }; saveMeta();
+        }
+        // Nothing left to earn: already won, and for a weekly the bonus is collected too
+        const dealDone = () => Boolean(dealRecord()?.won) && (!state.weekly || meta.lastWeekly === state.weekly);
+        // Deals won before this record existed
+        if (meta.lastDaily && meta.lastDaily === dayKey() && !meta.dailyRec) meta.dailyRec = { key: meta.lastDaily, paid: 52, counted: true, won: true };
+        if (meta.lastWeekly && !meta.weeklyRec) meta.weeklyRec = { key: meta.lastWeekly, paid: 52, counted: true, won: true };
+
+        // Each foundation card pays once per deal, so undo or a restart can't farm coins
         function payCoins() {
-            const n = foundationCount();
-            if (n > state.paid) { meta.coins += n - state.paid; state.paid = n; saveMeta(); }
+            if (dealDone()) return;
+            const n = foundationCount(), paid = Math.max(state.paid, dealRecord()?.paid || 0);
+            if (n > paid) { meta.coins += n - paid; state.paid = n; updateDealRecord({ paid: n }); saveMeta(); }
             checkAchievements();
         }
 
         function rewardWin() {
-            meta.coins += 50;
+            if (dealDone()) { announce(tr().replay); return; }
+            if (!dealRecord()?.won) meta.coins += 50;
             if (state.daily && state.daily > meta.lastDaily) {
                 meta.dailyStreak = meta.lastDaily === dayBefore(state.daily) ? meta.dailyStreak + 1 : 1;
                 meta.lastDaily = state.daily; meta.coins += 50;
             }
             if (state.weekly && state.weekly > meta.lastWeekly) {
-                if (ruleNow() === 'clock' && state.seconds > 480) setTimeout(() => showToast('Too slow for the weekly reward. Try again!'), 1600);
+                if (ruleNow() === 'clock' && state.seconds > 480) setTimeout(() => announce(tr().tooSlow), 1600);
                 else { meta.lastWeekly = state.weekly; meta.weeklies++; meta.coins += 200; }
             }
-            saveMeta(); payCoins();
+            saveMeta(); payCoins(); updateDealRecord({ won: true });
         }
 
         // Put the daily deal away and bring back the normal game; false if there is none
@@ -1876,7 +2038,8 @@
         const weekKey = () => { const d = new Date(); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return dayKey(d); };
         const weeklyRule = key => WEEKLY_RULES[Math.round(Date.parse(key) / 604800000) % WEEKLY_RULES.length];
         const ruleNow = () => state.weekly ? weeklyRule(state.weekly).id : '';
-        const drawNow = () => !state.weekly ? state.drawCount : ruleNow() === 'draw3' ? 3 : 1;
+        const drawNow = () => state.weekly ? (ruleNow() === 'draw3' ? 3 : 1)
+            : (state.winnable && !state.daily && state.dealDraw) || state.drawCount;
         const sideGame = () => Boolean(state.daily || state.weekly);
 
         function seededDeck(seed) {
@@ -1900,7 +2063,7 @@
             }
             state.started = false;
             dealGame(seededDeck(Number(week.replace(/-/g, '')) + 7), '', week); closeMenu();
-            showToast(`${rule.name}: ${rule.text}`);
+            showToast(ruleText(rule).join(': '));
         }
 
         // Same date, same shuffle
@@ -1919,35 +2082,52 @@
         };
 
         function offerPurchase(id, after) {
-            if (id.startsWith('champion')) { showToast('👑 Collect everything else to earn this'); return; }
-            const price = priceOf(id), item = UNLOCKS[id];
-            if (meta.coins < price) { showToast(`🔒 ${item.hint}, or ${price} 🪙`); return; }
-            askConfirm(`Buy ${item.name}?`, `${price} of your ${meta.coins} coins`, 'Buy', () => {
+            if (id.startsWith('champion')) { showToast(`👑 ${tr().collectFirst}`); return; }
+            const price = priceOf(id);
+            if (meta.coins < price) { showToast(`🔒 ${hintText(id)} · ${price} 🪙`); return; }
+            askConfirm(tr().how.buyQ(itemName(id)), tr().how.buyBody(price, meta.coins), tr().buy, () => {
                 meta.coins -= price; unlocked.push(id); saveMeta(); saveUnlocks(); checkUnlocks(); renderUnlocks(); renderExtras(); after();
             });
-            document.getElementById('btn-confirm-no').textContent = 'Cancel';
+            document.getElementById('btn-confirm-no').textContent = tr().cancel;
         }
 
         function renderExtras() {
             const streak = meta.lastDaily >= dayBefore(dayKey()) ? meta.dailyStreak : 0;
             document.getElementById('coin-count').innerHTML = `<span class="coin-wrap">${unlocked.includes('champion_back') ? '<span class="coin-crown">👑</span>' : ''}🪙</span> ${meta.coins}`;
-            document.getElementById('coin-shop').textContent = `🪙 ${meta.coins} · tap a locked item to buy it`;
-            document.getElementById('btn-daily').textContent = '🏆 Challenges';
-            document.getElementById('ach-summary').textContent = `🏆 Achievements ${meta.done.length}/${ACHIEVEMENTS.length}`;
-            document.getElementById('ach-list').innerHTML = ACHIEVEMENTS.map(([id, name, how, coins]) =>
-                `<div style="opacity:${meta.done.includes(id) ? 1 : 0.55}" class="flex justify-between gap-2 py-1 text-sm"><span><b>${meta.done.includes(id) ? '✅ ' : ''}${name}</b><br>${how}</span><b class="whitespace-nowrap">${coins} 🪙</b></div>`).join('');
+            document.getElementById('coin-shop').textContent = `🪙 ${meta.coins} · ${tr().tapToBuy}`;
+            document.getElementById('btn-daily').textContent = `🏆 ${tr().challenges}`;
+            document.getElementById('ach-summary').textContent = `🏆 ${tr().achievements} ${meta.done.length}/${ACHIEVEMENTS.length}`;
+            document.getElementById('ach-list').innerHTML = ACHIEVEMENTS.map(([id, , , coins]) =>
+                `<div style="opacity:${meta.done.includes(id) ? 1 : 0.55}" class="flex justify-between gap-2 py-1 text-sm"><span><b>${meta.done.includes(id) ? '✅ ' : ''}${achName(id)}</b><br>${achHow(id)}</span><b class="whitespace-nowrap">${coins} 🪙</b></div>`).join('');
         }
 
         function saveStats() {
             try { localStorage.setItem(STATS_KEY, JSON.stringify(stats)); } catch (err) {}
         }
 
+        function resetStats() {
+            stats = emptyStats(); saveStats();
+            state.counted = false;
+            [GAME_KEY, DAILY_KEY, WEEKLY_KEY].forEach(key => {
+                try {
+                    const save = JSON.parse(localStorage.getItem(key));
+                    if (save) localStorage.setItem(key, JSON.stringify({ ...save, counted: false }));
+                } catch (err) {}
+            });
+            ['dailyRec', 'weeklyRec'].forEach(k => { if (meta[k] && !meta[k].won) meta[k].counted = false; });
+            saveMeta(); saveGame(); renderStats();
+        }
+
         function countGame() {
             if (state.counted) return;
-            state.counted = true; stats.played++; saveStats(); checkUnlocks();
+            state.counted = true;
+            if (dealRecord()?.counted) return;
+            updateDealRecord({ counted: true });
+            stats.played++; saveStats(); checkUnlocks();
         }
 
         function recordWin() {
+            if (dealRecord()?.won) return;
             countGame();
             stats.won++; stats.streak++;
             stats.bestStreak = Math.max(stats.bestStreak, stats.streak);
@@ -2093,6 +2273,7 @@
             winnable: Boolean(savedPrefs.winnable),
             counted: false,
             minDraw: 0,
+            dealDraw: 0,
             menuOpen: true,
             menuView: 'home',
             moves: 0,
@@ -2407,6 +2588,88 @@
                 ensureLoop();
             }
 
+            /* ACE BURST: gold flash and light rays behind, small suits drifting out, fine glints */
+            const aceBursts = [];
+            const SUIT_PATHS = {
+                diamonds: new Path2D('M50 5 L90 50 L50 95 L10 50 Z'),
+                hearts: new Path2D('M50 90 C44 84 8 61 8 33 C8 16 21 6 35 6 C43 6 48 11 50 17 C52 11 57 6 65 6 C79 6 92 16 92 33 C92 61 56 84 50 90 Z'),
+                spades: new Path2D('M50 6 C58 18 92 40 92 61 C92 75 80 84 67 84 C60 84 55 80 53 76 L62 94 L38 94 L47 76 C45 80 40 84 33 84 C20 84 8 75 8 61 C8 40 42 18 50 6 Z'),
+                clubs: new Path2D('M50 6 a21 21 0 1 1 -0.1 0 Z M29 37 a20 20 0 1 1 -0.1 0 Z M71 37 a20 20 0 1 1 -0.1 0 Z M44 55 L56 55 L63 94 L37 94 Z')
+            };
+            const ACE_MS = 850;
+
+            function spawnAceBurst(x, y, suitId) {
+                const eco = state.batterySaver, unit = metrics.cardW;
+                const spread = (count, jitter) => Array.from({ length: count }, (_, i) => (Math.PI * 2 * i) / count + (Math.random() - 0.5) * jitter);
+                aceBursts.push({
+                    x, y, suitId, start: performance.now(),
+                    suits: spread(eco ? 4 : 6, 0.35).map(a => ({ a: a - Math.PI / 2, dist: unit * (0.95 + Math.random() * 0.4), size: unit * (0.26 + Math.random() * 0.08), tilt: (Math.random() - 0.5) * 0.9 })),
+                    glints: spread(eco ? 4 : 10, 0.6).map(a => ({ a, dist: unit * (0.6 + Math.random() * 1.0), size: unit * (0.07 + Math.random() * 0.07), delay: Math.random() * 0.3 }))
+                });
+                if (typeof ShaderPipeline !== 'undefined') ShaderPipeline.markDirty(ACE_MS);
+                ensureLoop();
+            }
+
+            function drawAceBurst(b, now) {
+                const t = Math.min(1, (now - b.start) / ACE_MS), out = 1 - Math.pow(1 - t, 3), unit = metrics.cardW;
+                const fade = t < 0.55 ? 1 : (1 - t) / 0.45;
+                ctx.save();
+                ctx.translate(b.x, b.y);
+
+                // Soft flash and slowly turning rays
+                const glowR = unit * (0.6 + out * 1.1);
+                const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, glowR);
+                glow.addColorStop(0, 'rgba(255, 251, 214, 0.95)');
+                glow.addColorStop(0.45, 'rgba(253, 224, 71, 0.45)');
+                glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+                ctx.globalAlpha = Math.max(0, 1 - t * 1.25);
+                ctx.fillStyle = glow;
+                ctx.beginPath(); ctx.arc(0, 0, glowR, 0, Math.PI * 2); ctx.fill();
+                ctx.save();
+                ctx.rotate(t * 0.7);
+                for (let i = 0; i < 8; i++) {
+                    ctx.rotate(Math.PI / 4);
+                    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(glowR * 1.35, -unit * 0.09); ctx.lineTo(glowR * 1.35, unit * 0.09); ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                // Thin ring
+                ctx.globalAlpha = Math.max(0, 1 - t * 1.4);
+                ctx.beginPath(); ctx.arc(0, 0, unit * (0.4 + out * 1.0), 0, Math.PI * 2);
+                ctx.lineWidth = Math.max(1.5, unit * 0.07 * (1 - t)); ctx.strokeStyle = '#fff7c2'; ctx.stroke();
+
+                // Suits fly out, ease to a stop, then sink a little as they fade
+                const suit = SUITS.find(s => s.id === b.suitId);
+                b.suits.forEach(p => {
+                    const d = unit * 0.25 + p.dist * out, size = p.size * Math.min(1, 0.4 + t * 4);
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, fade);
+                    ctx.translate(Math.cos(p.a) * d, Math.sin(p.a) * d + unit * 0.3 * t * t);
+                    ctx.rotate(p.tilt * out);
+                    ctx.scale(size / 100, size / 100); ctx.translate(-50, -50);
+                    ctx.lineJoin = 'round'; ctx.lineWidth = 16; ctx.strokeStyle = '#ffffff'; ctx.stroke(SUIT_PATHS[b.suitId]);
+                    ctx.fillStyle = suit.hex; ctx.fill(SUIT_PATHS[b.suitId]);
+                    ctx.restore();
+                });
+
+                // Four-point glints that twinkle once each
+                b.glints.forEach(p => {
+                    const local = (t - p.delay) / (1 - p.delay);
+                    if (local <= 0 || local >= 1) return;
+                    const d = p.dist * (0.55 + 0.45 * out), r = p.size * Math.sin(local * Math.PI) * 1.6, w = r * 0.18;
+                    ctx.save();
+                    ctx.globalAlpha = 1;
+                    ctx.translate(Math.cos(p.a) * d, Math.sin(p.a) * d);
+                    ctx.beginPath();
+                    ctx.moveTo(0, -r); ctx.quadraticCurveTo(w, -w, r, 0); ctx.quadraticCurveTo(w, w, 0, r);
+                    ctx.quadraticCurveTo(-w, w, -r, 0); ctx.quadraticCurveTo(-w, -w, 0, -r);
+                    ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#facc15'; ctx.shadowBlur = 8; ctx.fill();
+                    ctx.restore();
+                });
+                ctx.restore();
+            }
+
             function spawnPopup(x, y, text, color = '#fde047', size = 28) {
                 popups.push({ x, y, text, color, size, vy: -2.4, life: 1, decay: 0.022 });
                 if (typeof ShaderPipeline !== 'undefined') ShaderPipeline.markDirty(120);
@@ -2465,6 +2728,12 @@
                     if (c.x < -metrics.cardW - 40 || c.x > width + 40) cascadeCards.splice(i, 1);
                 }
 
+                const now = performance.now();
+                for (let i = aceBursts.length - 1; i >= 0; i--) {
+                    if (now - aceBursts[i].start >= ACE_MS) aceBursts.splice(i, 1);
+                    else drawAceBurst(aceBursts[i], now);
+                }
+
                 for (let i = rings.length - 1; i >= 0; i--) {
                     const rg = rings[i];
                     rg.r += (rg.maxR - rg.r) * 0.2; rg.life -= 0.045;
@@ -2510,7 +2779,7 @@
                     ctx.restore();
                 }
 
-                if (particles.length > 0 || rings.length > 0 || popups.length > 0 || cascadeCards.length > 0) {
+                if (isActive()) {
                     rafId = requestAnimationFrame(tick);
                 } else {
                     rafId = null;
@@ -2519,10 +2788,10 @@
             }
 
             function isActive() {
-                return particles.length > 0 || rings.length > 0 || popups.length > 0 || cascadeCards.length > 0;
+                return aceBursts.length > 0 || particles.length > 0 || rings.length > 0 || popups.length > 0 || cascadeCards.length > 0;
             }
 
-            return { resize, isActive, spawnSparkles, spawnDustPuff, spawnFoundationBurst, spawnPopup, startCascade, stopCascade };
+            return { resize, isActive, spawnAceBurst, spawnSparkles, spawnDustPuff, spawnFoundationBurst, spawnPopup, startCascade, stopCascade };
         })();
 
         function triggerCardAnim(el, className, duration = 320) {
@@ -2717,7 +2986,7 @@
                         e.preventDefault(); webglReady = false; clearProgramCache(); stopLoop();
                         activeId = 'off'; activeMode = 0; activePreset = SHADER_PRESETS[0];
                         document.body.classList.remove('shader-active'); canvas.classList.add('hidden');
-                        updateMenuUI(); showToast('WebGL context lost');
+                        updateMenuUI(); showToast(tr().webglLost);
                     }, { once: true });
                     webglReady = true; updateCanvasSize(); return true;
                 } catch (err) {
@@ -3105,7 +3374,7 @@
 
             function updateMenuUI() {
                 const t = tr();
-                const name = (t.presetNames && t.presetNames[activeId]) || UNLOCKS[activeId]?.name || activeId;
+                const name = (t.presetNames && t.presetNames[activeId]) || itemName(activeId) || activeId;
                 const desc = (t.presetDescs && t.presetDescs[activeId]) || '';
                 const sLabel = (t.sliderLabels && t.sliderLabels[activeId]) || 'Strength';
 
@@ -3128,7 +3397,7 @@
                     shaderGrid.querySelectorAll('.shader-option').forEach(btn => {
                         btn.classList.toggle('is-selected', btn.dataset.shaderId === activeId);
                         const lbl = btn.querySelector('.shader-name-lbl');
-                        if (lbl) lbl.textContent = (t.presetNames && t.presetNames[btn.dataset.shaderId]) || UNLOCKS[btn.dataset.shaderId]?.name || btn.dataset.shaderId;
+                        if (lbl) lbl.textContent = (t.presetNames && t.presetNames[btn.dataset.shaderId]) || itemName(btn.dataset.shaderId) || btn.dataset.shaderId;
                     });
                 }
             }
@@ -3137,7 +3406,7 @@
                 const preset = SHADER_PRESETS.find(p => p.id === id) || SHADER_PRESETS[0];
                 if (isLocked(preset.id)) { if (!silent) offerPurchase(preset.id, () => { setShader(preset.id); updatePreview(); }); return; }
                 if (preset.mode !== 0 && !ensureProgram(preset)) {
-                    if (!silent) showToast(lastError || 'WebGL is not available');
+                    if (!silent) showToast(webglReady ? tr().shaderFail : tr().webglNo);
                     return;
                 }
                 activeId = preset.id; activeMode = preset.mode; activePreset = preset;
@@ -3153,7 +3422,7 @@
                     document.body.classList.add('shader-active');
                     if (canvas) canvas.classList.remove('hidden');
                     startLoop();
-                    if (!silent) showToast(tr().shaderOn(tr().presetNames[preset.id] || UNLOCKS[preset.id]?.name || preset.id));
+                    if (!silent) showToast(tr().shaderOn(tr().presetNames[preset.id] || itemName(preset.id) || preset.id));
                 } else {
                     stopLoop();
                     document.body.classList.remove('shader-active');
@@ -3172,7 +3441,7 @@
                     btn.dataset.shaderId = preset.id;
                     btn.innerHTML = `
                         <span class="shader-swatch" style="background: ${preset.swatch};"></span>
-                        <span class="shader-name-lbl">${tr().presetNames[preset.id] || UNLOCKS[preset.id]?.name || preset.id}</span>
+                        <span class="shader-name-lbl">${tr().presetNames[preset.id] || itemName(preset.id) || preset.id}</span>
                         <span class="lock-lbl" style="font-size:0.75rem"></span>
                     `;
                     btn.addEventListener('click', () => { SoundFX.pickup(); setShader(preset.id); updatePreview(); });
@@ -3306,8 +3575,16 @@
             slotElements.foundations.forEach((el, i) => el.setAttribute('aria-label', t.slotFoundation(i + 1)));
             slotElements.tableau.forEach((el, i) => el.setAttribute('aria-label', t.slotTableau(i + 1)));
 
+            setText('daily-title', `📅 ${t.daily}`); setText('btn-weekly-restart', t.startOver);
+            setText('btn-normal', `← ${t.normalGame}`); setText('btn-peek', t.holdPreview);
+            document.querySelector('#collection-tabs [data-tab="backgrounds"]').textContent = t.backgrounds;
+            document.querySelector('#collection-tabs [data-tab="backs"]').textContent = t.cardBacks;
+            const nav = { shaders: COLLECTION_NAMES[state.language], home: t.play, awards: t.navTrophies, settings: t.navSettings };
+            Object.entries(nav).forEach(([tab, text]) => { const el = document.querySelector(`#menu-nav [data-tab="${tab}"] > span`); if (el) el.textContent = text; });
+
             ShaderPipeline.updateMenuUI();
             updateLanguageGridSelection();
+            updateMenuProgressSummary();
         }
 
         function buildLanguageGrid() {
@@ -3395,8 +3672,8 @@
             const game = peekGame('normal'), dailyGame = peekGame('daily'), weeklyGame = peekGame('weekly');
             const week = weekKey(), rule = weeklyRule(week);
             document.getElementById('weekly-panel').style.display = isDaily ? 'flex' : 'none';
-            document.getElementById('weekly-title').textContent = `🏆 Weekly: ${rule.name}`;
-            document.getElementById('weekly-info').textContent = `${rule.text} · ${meta.lastWeekly === week ? 'Beaten ✓' : '200 🪙'}`;
+            document.getElementById('weekly-title').textContent = `🏆 ${tr().weekly}: ${ruleText(rule)[0]}`;
+            document.getElementById('weekly-info').textContent = `${ruleText(rule)[1]} · ${meta.lastWeekly === week ? `${tr().beaten} ✓` : '200 🪙'}`;
             document.getElementById('btn-weekly-play').textContent = weeklyGame ? tr().cont : tr().play;
             document.getElementById('daily-panel').style.display = isDaily ? 'flex' : 'none';
             document.getElementById('play-panel').style.display = isDaily ? 'none' : '';
@@ -3416,7 +3693,7 @@
             const today = dayKey(), done = meta.lastDaily === today;
             const streak = meta.lastDaily >= dayBefore(today) ? meta.dailyStreak : 0;
             document.getElementById('btn-daily-play').textContent = dailyGame ? tr().cont : tr().play;
-            document.getElementById('daily-info').textContent = `${new Date().toLocaleDateString(state.language, { month: 'long', day: 'numeric' })} · Streak ${streak}${done ? ' · Done today ✓' : ''}`;
+            document.getElementById('daily-info').textContent = `${new Date().toLocaleDateString(state.language, { month: 'long', day: 'numeric' })} · ${tr().streak} ${streak}${done ? ` · ${tr().doneToday} ✓` : ''}`;
         }
 
         function showPlayScreen(name) {
@@ -3426,6 +3703,7 @@
         }
 
         function openMenu(viewName = 'home') {
+            if (dragState) { cancelDrag(); render(); }
             state.menuOpen = true;
             pauseTimer();
             clearHover();
@@ -3719,7 +3997,7 @@
         }
 
         function undoMove() {
-            if (state.history.length === 0 || autoFinishInterval || state.hasWon || isDealing || isSearching || ruleNow() === 'noundo') return;
+            if (dragState || state.history.length === 0 || autoFinishInterval || state.hasWon || isDealing || isSearching || ruleNow() === 'noundo') return;
             clearHints();
             const snap = state.history.pop();
             state.stock = snap.stock; state.waste = snap.waste;
@@ -3970,6 +4248,7 @@
             state.hintsUsed = 0; state.daily = daily; state.weekly = weekly; state.paid = 0; state.undos = 0; updateHintButton();
             state.started = false; state.hasWon = false; state.history = [];
             state.counted = false; state.minDraw = 0;
+            state.dealDraw = state.winnable && !daily && !weekly ? state.drawCount : 0;
             comboCount = 0; lastFoundationTime = 0;
 
             let idx = 0;
@@ -4102,7 +4381,8 @@
                         JuiceFX.spawnPopup(center.x, center.y - 26, tr().complete, '#4ade80', 32);
                     } else {
                         SoundFX.foundation(comboCount);
-                        JuiceFX.spawnFoundationBurst(center.x, center.y, leadCard.suit, leadCard.rank === 1);
+                        if (leadCard.rank === 1) JuiceFX.spawnAceBurst(center.x, center.y, leadCard.suit);
+                        else JuiceFX.spawnFoundationBurst(center.x, center.y, leadCard.suit);
                         const popText = leadCard.rank === 1 ? tr().ace : comboCount >= 3 ? `x${comboCount}!` : null;
                         if (popText) JuiceFX.spawnPopup(center.x, center.y - 20, popText, '#fde047', comboCount >= 3 ? 30 : 25);
                     }
@@ -4125,7 +4405,7 @@
             if (now - (window.lastStockClickTime || 0) < 350) return;
             window.lastStockClickTime = now;
 
-            if (autoFinishInterval || state.hasWon || isDealing || isSearching || state.menuOpen) return;
+            if (dragState || autoFinishInterval || state.hasWon || isDealing || isSearching || state.menuOpen) return;
             clearHints(); ensureTimerStarted();
             if (state.stock.length > 0) {
                 pushHistory();
@@ -4141,7 +4421,7 @@
                     setTimeout(() => { SoundFX.draw(); triggerCardAnim(el, 'is-flipping', 230); }, idx * 35);
                 });
             } else if (ruleNow() === 'onepass') {
-                showToast('One Pass: no second trip through the deck');
+                showToast(tr().onePass);
             } else if (state.waste.length > 0) {
                 pushHistory();
                 while (state.waste.length > 0) {
@@ -4181,7 +4461,7 @@
         }
 
         function startAutoFinish() {
-            if (autoFinishInterval || isSearching || !canAutoFinish()) return;
+            if (dragState || autoFinishInterval || isSearching || !canAutoFinish()) return;
             clearHints(); btnAutoFinish.classList.add('hidden');
             autoFinishInterval = setInterval(() => {
                 let moved = false;
@@ -4253,7 +4533,7 @@
                 const g = c.createLinearGradient(0, -size / 2, 0, size / 2);
                 g.addColorStop(0, '#fff7c2'); g.addColorStop(0.55, '#facc15'); g.addColorStop(1, '#b7791f');
                 c.font = `700 ${size}px Fredoka, sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
-                c.lineWidth = size * 0.22; c.strokeText('CHAMPION!', 0, 0); c.fillStyle = g; c.fillText('CHAMPION!', 0, 0);
+                c.lineWidth = size * 0.22; c.strokeText(tr().champion, 0, 0, W * 0.9); c.fillStyle = g; c.fillText(tr().champion, 0, 0, W * 0.9);
                 c.restore();
                 requestAnimationFrame(frame);
             };
@@ -4323,7 +4603,7 @@
                     seconds: state.seconds,
                     started: state.started,
                     counted: state.counted,
-                    minDraw: state.minDraw,
+                    minDraw: state.minDraw, dealDraw: state.dealDraw,
                     hintsUsed: state.hintsUsed,
                     daily: state.daily, weekly: state.weekly, paid: state.paid, undos: state.undos
                 }));
@@ -4339,15 +4619,16 @@
                 if (board.foundations.reduce((sum, p) => sum + p.length, 0) === 52) return false;
                 Object.assign(state, board, {
                     history, seconds: Number(save.seconds) || 0, started: Boolean(save.started), hasWon: false,
-                    counted: Boolean(save.counted), minDraw: Number(save.minDraw) || 0,
+                    counted: Boolean(save.counted), minDraw: Number(save.minDraw) || 0, dealDraw: Number(save.dealDraw) || 0,
                     hintsUsed: Number(save.hintsUsed) || 0,
                     daily: save.daily || '', weekly: save.weekly || '', undos: Number(save.undos) || 0,
                     paid: save.paid ?? board.foundations.reduce((n, p) => n + p.length, 0)
                 });
-                cancelDealAnimation(); stopAutoFinish(); stopTimer(); JuiceFX.stopCascade(); clearHints();
+                cancelDrag(); cancelDealAnimation(); stopAutoFinish(); stopTimer(); JuiceFX.stopCascade(); clearHints();
                 winModal.classList.add('hidden'); winModal.classList.remove('flex');
                 ensureCardElements(createDeck());
                 updateMetrics(); render(true); updateMenuProgressSummary();
+                resumeTimer();
                 return true;
             } catch (err) {
                 return false;
@@ -4384,667 +4665,4 @@
             if (zone === 'tableau') {
                 const pile = state.tableau[pileIndex];
                 if (!isValidTableauStack(pile, cardIndex)) { clearHover(); return; }
-                if (cardIndex < pile.length - 1) {
-                    const nextKey = `stack:${pileIndex}:${cardIndex}:${pile.length}`;
-                    if (nextKey === hoveredKey) return;
-                    clearHover(); hoveredKey = nextKey;
-                    const ys = getTableauCardYs(pile);
-                    const ol = document.createElement('div'); ol.className = 'hover-stack-outline';
-                    ol.style.left = `${Math.round(getColX(pileIndex))}px`; ol.style.top = `${Math.round(ys[cardIndex])}px`;
-                    ol.style.width = `${metrics.cardW}px`; ol.style.height = `${Math.round(ys[pile.length - 1] + metrics.cardH - ys[cardIndex])}px`;
-                    boardEl.appendChild(ol); hoverOutlineEl = ol; ShaderPipeline.markDirty(80); return;
-                }
-                const nextKey = `card:${cardEl.dataset.cardId}`;
-                if (nextKey === hoveredKey) return;
-                clearHover(); hoveredKey = nextKey; hoveredCardEl = cardEl; cardEl.classList.add('hover-highlight'); ShaderPipeline.markDirty(80); return;
-            }
-            clearHover();
-        }
-
-        function clearHints() {
-            if (hintTimeout) { clearTimeout(hintTimeout); hintTimeout = null; }
-            document.querySelectorAll('.hint-highlight').forEach(el => el.classList.remove('hint-highlight'));
-            document.querySelectorAll('.hint-stack-outline').forEach(el => el.remove());
-            ShaderPipeline.markDirty(80);
-        }
-
-        const MAX_HINTS = 5;
-
-        function updateHintButton() {
-            const left = Math.max(0, MAX_HINTS - state.hintsUsed);
-            document.getElementById('lbl-hint').textContent = `${tr().hint} (${left})`;
-            btnHint.disabled = left === 0 || ruleNow() === 'nohint';
-        }
-
-        // A hint is only spent when something is actually highlighted
-        function showHint() {
-            // A hint still on screen, or none left: nothing to spend
-            if (hintTimeout || state.hintsUsed >= MAX_HINTS || ruleNow() === 'nohint') return;
-            revealHint();
-            if (!hintTimeout) return;
-            state.hintsUsed++;
-            updateHintButton();
-            saveGame();
-        }
-
-        function revealHint() {
-            if (autoFinishInterval || state.hasWon || isDealing || isSearching || state.menuOpen) return;
-            clearHints(); SoundFX.hint();
-            const highlightPair = (cardId, targetEl) => {
-                cardElements.get(cardId)?.classList.add('hint-highlight');
-                targetEl?.classList.add('hint-highlight');
-                hintTimeout = setTimeout(clearHints, 2200); ShaderPipeline.markDirty(2300);
-            };
-            const highlightTableauStack = (pileIndex, startIndex, targetEl) => {
-                const pile = state.tableau[pileIndex]; if (!pile || startIndex < 0 || startIndex >= pile.length) return;
-                const ys = getTableauCardYs(pile);
-                const ol = document.createElement('div'); ol.className = 'hint-stack-outline';
-                ol.style.left = `${Math.round(getColX(pileIndex))}px`; ol.style.top = `${ys[startIndex]}px`;
-                ol.style.width = `${metrics.cardW}px`; ol.style.height = `${ys[pile.length - 1] + metrics.cardH - ys[startIndex]}px`;
-                boardEl.appendChild(ol); targetEl?.classList.add('hint-highlight');
-                hintTimeout = setTimeout(clearHints, 2200); ShaderPipeline.markDirty(2300);
-            };
-            const getTableauTargetEl = t => state.tableau[t].length > 0 ? cardElements.get(state.tableau[t][state.tableau[t].length - 1].id) : slotElements.tableau[t];
-
-            if (state.waste.length > 0) {
-                const top = state.waste[state.waste.length - 1], f = findMatchingFoundation(top);
-                if (f !== -1) { highlightPair(top.id, slotElements.foundations[f]); return; }
-            }
-            for (let t = 0; t < 7; t++) {
-                const pile = state.tableau[t]; if (pile.length === 0) continue;
-                const top = pile[pile.length - 1], f = findMatchingFoundation(top);
-                if (f !== -1) { highlightPair(top.id, slotElements.foundations[f]); return; }
-            }
-            for (let t = 0; t < 7; t++) {
-                const pile = state.tableau[t], firstUpIdx = pile.findIndex(c => c.faceUp);
-                if (firstUpIdx === -1) continue;
-                const leadCard = pile[firstUpIdx];
-                if (firstUpIdx === 0 && leadCard.rank === 13) continue;
-                for (let dest = 0; dest < 7; dest++) {
-                    if (dest === t || (state.tableau[dest].length === 0 && firstUpIdx === 0)) continue;
-                    if (canPlaceOnTableau(leadCard, dest)) { highlightTableauStack(t, firstUpIdx, getTableauTargetEl(dest)); return; }
-                }
-            }
-            if (state.waste.length > 0) {
-                const top = state.waste[state.waste.length - 1];
-                for (let dest = 0; dest < 7; dest++) if (canPlaceOnTableau(top, dest)) { highlightPair(top.id, getTableauTargetEl(dest)); return; }
-            }
-            // Splitting a stack is worth it when the card left behind can go to a foundation
-            for (let t = 0; t < 7; t++) {
-                const pile = state.tableau[t];
-                for (let i = 1; i < pile.length; i++) {
-                    if (!pile[i - 1].faceUp || findMatchingFoundation(pile[i - 1]) === -1 || !isValidTableauStack(pile, i)) continue;
-                    for (let dest = 0; dest < 7; dest++) {
-                        if (dest !== t && canPlaceOnTableau(pile[i], dest)) { highlightTableauStack(t, i, getTableauTargetEl(dest)); return; }
-                    }
-                }
-            }
-            if (state.stock.length > 0) {
-                cardElements.get(state.stock[state.stock.length - 1].id)?.classList.add('hint-highlight');
-                hintTimeout = setTimeout(clearHints, 2200); ShaderPipeline.markDirty(2300); return;
-            }
-            if (state.waste.length > 0) {
-                slotElements.stock.classList.add('hint-highlight');
-                hintTimeout = setTimeout(clearHints, 2200); ShaderPipeline.markDirty(2300); return;
-            }
-            showToast(tr().noMoves);
-        }
-
-        let pendingConfirm = null;
-        const confirmModal = document.getElementById('confirm-modal');
-
-        function askConfirm(title, body, yesLabel, proceed) {
-            pendingConfirm = proceed;
-            document.getElementById('confirm-title').textContent = title;
-            document.getElementById('confirm-body').textContent = body;
-            document.getElementById('btn-confirm-yes').textContent = yesLabel;
-            document.getElementById('btn-confirm-no').textContent = tr().keepPlaying;
-            confirmModal.classList.remove('hidden'); confirmModal.classList.add('flex');
-        }
-
-        function closeConfirm(accepted) {
-            const proceed = pendingConfirm; pendingConfirm = null;
-            confirmModal.classList.add('hidden'); confirmModal.classList.remove('flex');
-            if (accepted && proceed) proceed();
-        }
-
-        // Only ask when there is a game in progress to lose
-        function requestNewGame(proceed) {
-            if (!state.started || state.hasWon) return proceed();
-            askConfirm(tr().confirmTitle, tr().confirmBody, tr().newDeal, proceed);
-        }
-
-        function showToast(message) {
-            if (toastTimeout) clearTimeout(toastTimeout);
-            toastEl.textContent = message; toastEl.classList.add('is-visible');
-            toastTimeout = setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
-        }
-
-        /* =========================================================================
-           UNIFIED POINTER DRAG & DROP + TAP DETECTION
-           ========================================================================= */
-
-        function clearDropHighlights() {
-            document.querySelectorAll('.drop-highlight').forEach(el => el.classList.remove('drop-highlight'));
-        }
-
-        function findBestDropTarget(leadEl, source, movingCards) {
-            const leadRect = leadEl.getBoundingClientRect(), leadCard = movingCards[0];
-            let bestTarget = null, bestArea = 0;
-            const overlapArea = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
-            const minThreshold = leadRect.width * leadRect.height * 0.14;
-
-            if (movingCards.length === 1) {
-                for (let f = 0; f < 4; f++) {
-                    if ((source.zone === 'foundation' && source.pileIndex === f) || !canPlaceOnFoundation(leadCard, f)) continue;
-                    const el = slotElements.foundations[f], area = overlapArea(leadRect, el.getBoundingClientRect());
-                    if (area > minThreshold && area > bestArea) { bestArea = area; bestTarget = { zone: 'foundation', pileIndex: f, el }; }
-                }
-            }
-            for (let t = 0; t < 7; t++) {
-                if ((source.zone === 'tableau' && source.pileIndex === t) || !canPlaceOnTableau(leadCard, t)) continue;
-                const pile = state.tableau[t];
-                const el = pile.length > 0 ? cardElements.get(pile[pile.length - 1].id) : slotElements.tableau[t];
-                const area = overlapArea(leadRect, el.getBoundingClientRect());
-                if (area > minThreshold && area > bestArea) { bestArea = area; bestTarget = { zone: 'tableau', pileIndex: t, el }; }
-            }
-            return bestTarget;
-        }
-
-        function handlePointerDown(e) {
-            if ((e.button !== undefined && e.button !== 0) || state.menuOpen || autoFinishInterval || state.hasWon || isDealing || isSearching || dragState) return;
-            SoundFX.unlock();
-            const cardEl = e.target.closest('.playing-card');
-            if (!cardEl) return;
-            const zone = cardEl.dataset.zone, pileIndex = Number(cardEl.dataset.pileIndex), cardIndex = Number(cardEl.dataset.cardIndex);
-            if (zone === 'stock') { e.preventDefault(); handleStockClick(); return; }
-            let movingCards = [];
-            if (zone === 'waste' && cardIndex === state.waste.length - 1) movingCards = [state.waste[cardIndex]];
-            else if (zone === 'foundation' && state.foundations[pileIndex] && cardIndex === state.foundations[pileIndex].length - 1) movingCards = [state.foundations[pileIndex][cardIndex]];
-            else if (zone === 'tableau' && isValidTableauStack(state.tableau[pileIndex], cardIndex)) movingCards = state.tableau[pileIndex].slice(cardIndex);
-            else return;
-
-            e.preventDefault(); clearHover(); clearHints();
-            const dragItems = movingCards.map(card => {
-                const el = cardElements.get(card.id);
-                const baseX = el._x || 0;
-                const baseY = el._y || 0;
-                return { card, el, baseX, baseY, curX: baseX, curY: baseY, destX: baseX, destY: baseY };
-            });
-            dragState = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, targetX: e.clientX, targetY: e.clientY, hasMoved: false, source: { zone, pileIndex, cardIndex }, movingCards, dragItems, currentTarget: null, revealedUnderEl: null, rafId: null };
-            window.addEventListener('pointermove', handlePointerMove, { passive: false });
-            window.addEventListener('pointerup', handlePointerUp);
-            window.addEventListener('pointercancel', handlePointerCancel);
-        }
-
-        function restoreUnderCoverAfterSnap(underEl) {
-            if (!underEl) return;
-            if (underEl._coverTimer) clearTimeout(underEl._coverTimer);
-            underEl.classList.remove('is-covered'); ShaderPipeline.markDirty(240);
-            underEl._coverTimer = setTimeout(() => {
-                underEl._coverTimer = null;
-                const pi = Number(underEl.dataset.pileIndex), ci = Number(underEl.dataset.cardIndex), pile = state.tableau[pi];
-                if (underEl.dataset.zone === 'tableau' && pile && ci >= 0 && ci < pile.length - 1 && pile[ci].faceUp) {
-                    underEl.classList.add('is-covered'); ShaderPipeline.markDirty(80);
-                }
-            }, 165);
-        }
-
-        // Board-local limits for the grabbed card, so it bumps into the screen edges.
-        // The rest of a long stack may hang past the bottom, so low columns stay reachable.
-        function getDragBounds(boardRect, tiltDeg) {
-            const main = getComputedStyle(boardMainEl), mainRect = boardMainEl.getBoundingClientRect();
-            const left = Math.min(mainRect.left + parseFloat(main.paddingLeft), boardRect.left);
-            const right = Math.max(mainRect.right - parseFloat(main.paddingRight), boardRect.right);
-            const top = Math.max(0, topHudEl.getBoundingClientRect().bottom);
-            const bottom = bottomDockEl.getBoundingClientRect().top;
-            // Extra room taken by the lifted (scaled 1.04) and tilted card
-            const rad = Math.abs(tiltDeg) * Math.PI / 180, w = metrics.cardW, h = metrics.cardH;
-            const padX = ((w * Math.cos(rad) + h * Math.sin(rad)) * 1.04 - w) / 2;
-            const padY = ((h * Math.cos(rad) + w * Math.sin(rad)) * 1.04 - h) / 2;
-            return {
-                minX: left - boardRect.left + padX, maxX: right - boardRect.left - w - padX,
-                minY: top - boardRect.top + padY, maxY: bottom - boardRect.top - h - padY
-            };
-        }
-
-        function clamp(value, min, max) { return Math.max(min, Math.min(max, value)); }
-
-        function dragLoop() {
-            if (!dragState) return;
-
-            if (dragState.hasMoved) {
-                const boardRect = boardEl.getBoundingClientRect();
-                const pointerLocalX = dragState.targetX - boardRect.left;
-                const pointerLocalY = dragState.targetY - boardRect.top;
-
-                const leadItem = dragState.dragItems[0];
-                
-                if (dragState.dragItems.length === 1) {
-                    leadItem.destX = pointerLocalX - metrics.cardW / 2;
-                    leadItem.destY = pointerLocalY - metrics.cardH / 2;
-                } else {
-                    leadItem.destX = pointerLocalX - metrics.cardW / 2;
-                    leadItem.destY = pointerLocalY - 10;
-                }
-
-                // Track previous X to calculate actual frame movement for tilt
-                const prevX = leadItem.curX;
-                
-                leadItem.curX += (leadItem.destX - leadItem.curX) * 0.45;
-                leadItem.curY += (leadItem.destY - leadItem.curY) * 0.45;
-
-                // Calculate tilt based on movement speed and direction
-                const moveDeltaX = leadItem.curX - prevX;
-                const targetTilt = Math.max(-12, Math.min(12, moveDeltaX * 0.6));
-                
-                if (dragState.curTilt === undefined) dragState.curTilt = 0;
-                dragState.curTilt += (targetTilt - dragState.curTilt) * 0.4; // Smooth out the rotation
-
-                const bounds = getDragBounds(boardRect, dragState.curTilt);
-                leadItem.curX = clamp(leadItem.curX, bounds.minX, bounds.maxX);
-                leadItem.curY = clamp(leadItem.curY, bounds.minY, bounds.maxY);
-
-                dragState.dragItems.forEach((item, idx) => {
-                    if (idx > 0) {
-                        item.curX = leadItem.curX;
-                        item.curY = leadItem.curY + metrics.faceUpOffset * idx;
-                    }
-                    moveCard(item.el, item.curX, item.curY, dragState.curTilt);
-                });
-
-                const nextTarget = findBestDropTarget(dragState.dragItems[0].el, dragState.source, dragState.movingCards);
-                if ((dragState.currentTarget?.el || null) !== (nextTarget?.el || null)) {
-                    clearDropHighlights(); dragState.currentTarget = nextTarget;
-                    if (nextTarget?.el) { nextTarget.el.classList.add('drop-highlight'); SoundFX.magnetTick(); }
-                }
-                ShaderPipeline.markDirty(80);
-            }
-            dragState.rafId = requestAnimationFrame(dragLoop);
-        }
-
-        function handlePointerMove(e) {
-            if (!dragState || e.pointerId !== dragState.pointerId) return;
-            dragState.targetX = e.clientX;
-            dragState.targetY = e.clientY;
-            const dx = e.clientX - dragState.startX, dy = e.clientY - dragState.startY;
-            if (!dragState.hasMoved && Math.hypot(dx, dy) > 7) {
-                dragState.hasMoved = true; clearHover(); SoundFX.pickup();
-                
-                dragState.dragItems.forEach((item, idx) => {
-                    if (item.el._zTimer) { clearTimeout(item.el._zTimer); item.el._zTimer = null; }
-                    item.el.classList.add('is-dragging'); item.el.classList.remove('is-covered');
-                    if (e.pointerType !== 'mouse') item.el.classList.add('hover-highlight', 'touch-drag');
-                    if (idx < dragState.dragItems.length - 1) item.el.classList.add('is-covered');
-                    item.el.style.zIndex = String(1000 + idx);
-                });
-                if (dragState.source.zone === 'tableau' && dragState.source.cardIndex > 0) {
-                    const underCard = state.tableau[dragState.source.pileIndex]?.[dragState.source.cardIndex - 1];
-                    if (underCard && underCard.faceUp) {
-                        const underEl = cardElements.get(underCard.id);
-                        if (underEl) {
-                            if (underEl._coverTimer) { clearTimeout(underEl._coverTimer); underEl._coverTimer = null; }
-                            underEl.classList.remove('is-covered'); dragState.revealedUnderEl = underEl;
-                        }
-                    }
-                }
-                dragState.rafId = requestAnimationFrame(dragLoop);
-            }
-            if (dragState.hasMoved) {
-                e.preventDefault();
-            }
-        }
-
-        function cleanupDragListeners() {
-            if (dragState && dragState.rafId) { cancelAnimationFrame(dragState.rafId); dragState.rafId = null; }
-            window.removeEventListener('pointermove', handlePointerMove);
-            window.removeEventListener('pointerup', handlePointerUp);
-            window.removeEventListener('pointercancel', handlePointerCancel);
-            clearDropHighlights();
-        }
-
-        function handlePointerUp(e) {
-            if (!dragState || e.pointerId !== dragState.pointerId) return;
-            const active = dragState; dragState = null; cleanupDragListeners();
-            active.dragItems.forEach(item => item.el.classList.remove('is-dragging', 'hover-highlight', 'touch-drag'));
-            if (active.hasMoved) {
-                lastTap = null;
-                if (active.currentTarget) executeMove(active.source, active.currentTarget, true);
-                else { SoundFX.drop(false); render(); restoreUnderCoverAfterSnap(active.revealedUnderEl); }
-            } else {
-                if (state.doubleTap) {
-                    const cardId = active.movingCards[0].id, now = performance.now();
-                    const isSecond = lastTap && lastTap.cardId === cardId && now - lastTap.time <= DOUBLE_TAP_MS;
-                    lastTap = isSecond ? null : { cardId, time: now };
-                    if (!isSecond) { render(); return; }
-                }
-                if (!tryAutoMove(active.source, active.movingCards)) { SoundFX.blocked(); triggerCardAnim(active.dragItems[0].el, 'is-blocked', 210); }
-            }
-        }
-
-        function handlePointerCancel(e) {
-            if (!dragState || e.pointerId !== dragState.pointerId) return;
-            const active = dragState; dragState = null;
-            active.dragItems.forEach(item => item.el.classList.remove('is-dragging', 'hover-highlight', 'touch-drag'));
-            cleanupDragListeners(); render();
-            if (active.hasMoved) restoreUnderCoverAfterSnap(active.revealedUnderEl);
-        }
-
-        /* =========================================================================
-           BUTTON WIRING & INITIALIZATION
-           ========================================================================= */
-
-        // Tapping the option that is already selected leaves it alone
-        ['btn-toggle-draw', 'btn-toggle-tap'].forEach(id => document.getElementById(id).addEventListener('click', e => {
-            if (e.target.closest('.seg.is-active')) e.stopImmediatePropagation();
-        }, true));
-
-        boardEl.addEventListener('pointerdown', handlePointerDown);
-        window.addEventListener('pointermove', handleHoverMove, { passive: true });
-
-        // Touch and pen have no hover, so show the yellow outline while a card is pressed
-        let pressTimer = null;
-        window.addEventListener('pointerdown', e => {
-            if (e.pointerType === 'mouse') return;
-            clearTimeout(pressTimer); clearHover();
-            handleHoverMove(e, true);
-        });
-        ['pointerup', 'pointercancel'].forEach(type => window.addEventListener(type, e => {
-            if (e.pointerType === 'mouse') return;
-            clearTimeout(pressTimer); pressTimer = setTimeout(clearHover, 250); // linger so quick taps are visible
-        }));
-        boardEl.addEventListener('pointerleave', clearHover);
-
-        btnMenu.addEventListener('click', () => { SoundFX.unlock(); SoundFX.pickup(); openMenu('home'); });
-        btnUndo.addEventListener('click', undoMove);
-        document.getElementById('btn-normal').addEventListener('click', () => { SoundFX.pickup(); showPlayScreen('normal'); });
-        document.getElementById('btn-daily').addEventListener('click', () => { SoundFX.pickup(); showPlayScreen('daily'); });
-        document.getElementById('btn-weekly-play').addEventListener('click', () => { SoundFX.unlock(); SoundFX.pickup(); startWeekly(); });
-        document.getElementById('btn-weekly-restart').addEventListener('click', () => {
-            SoundFX.unlock(); SoundFX.pickup();
-            askConfirm('Start over?', 'This week’s deal starts again from the beginning', 'Start Over', () => { saveGame(); startWeekly(true); });
-        });
-        document.getElementById('btn-daily-play').addEventListener('click', () => { SoundFX.unlock(); SoundFX.pickup(); startDaily(); });
-        btnHint.addEventListener('click', showHint);
-        btnAutoFinish.addEventListener('click', startAutoFinish);
-        btnNewGame.addEventListener('click', () => { SoundFX.pickup(); toNormal(); requestNewGame(() => startNewGame()); });
-        document.getElementById('btn-confirm-yes').addEventListener('click', () => { SoundFX.pickup(); closeConfirm(true); });
-        document.getElementById('btn-confirm-no').addEventListener('click', () => { SoundFX.pickup(); closeConfirm(false); });
-
-        btnMenuPlay.addEventListener('click', () => {
-            SoundFX.unlock(); SoundFX.pickup();
-            if (sideGame() && !toNormal()) startNewGame();
-            closeMenu();
-        });
-        btnMenuNewDeal.addEventListener('click', () => { SoundFX.unlock(); SoundFX.pickup(); toNormal(); requestNewGame(() => { startNewGame(); closeMenu(); }); });
-        btnOpenShaders.addEventListener('click', () => { SoundFX.pickup(); showMenuView('shaders'); });
-        btnOpenLanguage.addEventListener('click', () => { SoundFX.pickup(); showMenuView('language'); });
-        btnShadersBack.addEventListener('click', () => { SoundFX.pickup(); showMenuView('home'); });
-        btnShadersDone.addEventListener('click', () => { SoundFX.pickup(); closeMenu(); });
-        btnLangBack.addEventListener('click', () => { SoundFX.pickup(); showMenuView('settings'); });
-
-        btnToggleBattery.addEventListener('click', () => {
-            SoundFX.pickup();
-            state.batterySaver = !state.batterySaver;
-            saveSettings();
-            applyBatterySaver();
-            showToast(state.batterySaver ? tr().batteryOn : tr().batteryOff);
-        });
-
-        btnToggleDraw.addEventListener('click', () => {
-            SoundFX.pickup();
-            state.drawCount = state.drawCount === 1 ? 3 : 1;
-            saveSettings();
-            applyTranslations();
-            render(true);
-            showToast(tr().switchedDraw(state.drawCount));
-            if (state.winnable) {
-                // A deal proven for one draw mode isn't proven for the other
-                if (isSearching) { cancelSearch(); startNewGame(); }
-                else if (!state.started && !sideGame()) startNewGame();
-                else { requestSolve(state.drawCount); showToast(tr().nextDeal); }
-            }
-        });
-
-        document.getElementById('btn-toggle-tap').addEventListener('click', () => {
-            SoundFX.pickup();
-            state.doubleTap = !state.doubleTap;
-            lastTap = null;
-            saveSettings();
-            applyTranslations();
-        });
-
-        document.getElementById('btn-toggle-winnable').addEventListener('click', () => {
-            SoundFX.pickup();
-            state.winnable = !state.winnable;
-            saveSettings();
-            applyTranslations();
-            if (!state.winnable) { if (isSearching) startNewGame(); return; }
-            if (!state.started && !sideGame()) startNewGame();
-            else { requestSolve(state.drawCount); showToast(tr().nextDeal); }
-        });
-        document.getElementById('btn-open-stats').addEventListener('click', () => { SoundFX.pickup(); showMenuView('stats'); });
-        document.getElementById('btn-stats-back').addEventListener('click', () => { SoundFX.pickup(); showMenuView('awards'); });
-        document.getElementById('btn-stats-reset').addEventListener('click', () => {
-            SoundFX.pickup();
-            askConfirm(tr().resetTitle, tr().resetBody, tr().reset, () => { stats = emptyStats(); saveStats(); renderStats(); });
-        });
-
-        btnToggleSound.addEventListener('click', () => {
-            const on = SoundFX.toggle();
-            saveSettings();
-            applyTranslations();
-            showToast(on ? tr().soundOn : tr().soundOff);
-        });
-
-        btnPlayAgain.addEventListener('click', () => { if (!toNormal()) startNewGame(); });
-        btnWinMenu.addEventListener('click', () => {
-            winModal.classList.add('hidden'); winModal.classList.remove('flex');
-            openMenu('home');
-        });
-
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape' && pendingConfirm) { closeConfirm(false); return; }
-            if (e.key === 'Escape' && state.menuOpen) {
-                if (state.menuView !== 'home') showMenuView('home');
-                else closeMenu();
-            }
-        });
-
-        window.addEventListener('resize', () => {
-            if (isDealing) cancelDealAnimation();
-            clearHover(); clearHints();
-            updateMetrics(); JuiceFX.resize(); ShaderPipeline.resize(); render(true);
-        });
-
-        // iOS may discard the page without warning once it leaves the foreground
-        window.addEventListener('pagehide', saveGame);
-        document.addEventListener('visibilitychange', () => { if (document.hidden) saveGame(); });
-
-
-        /* BOTTOM TABS: rearrange the menu into pages */
-        (() => {
-            const home = document.getElementById('view-home'), $ = id => document.getElementById(id);
-            const page = name => {
-                const el = document.createElement('section');
-                el.id = `view-${name}`; el.className = 'menu-view flex-col gap-4';
-                home.after(el); return el;
-            };
-            const awards = page('awards'), settings = page('settings');
-            const heading = $('ach-summary'), title = document.createElement('h2');
-            title.id = 'ach-summary'; title.className = 'text-2xl font-bold text-center';
-            const details = heading.parentElement;
-            heading.remove();
-            awards.append(title, $('ach-list'), $('btn-open-stats'));
-            details.remove();
-            ['btn-toggle-draw', 'btn-toggle-sound'].forEach(id => settings.append($(id).parentElement.parentElement));
-
-            const nav = document.createElement('nav');
-            nav.id = 'menu-nav';
-            const svg = body => `<svg viewBox="0 0 24 24" fill="#fff" stroke="#111" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
-            const tabs = [
-                ['shaders', 'Collection', svg('<rect x="3" y="6" width="11" height="15" rx="2" transform="rotate(-10 8 13)"/><rect x="10" y="4" width="11" height="15" rx="2" fill="#60a5fa"/>')],
-                ['home', 'Play', svg('<path d="M6 3l15 9-15 9z" fill="#4ade80"/>')],
-                ['awards', 'Trophies', '🏆'],
-                ['settings', 'Settings', svg('<path d="M10 2h4l1 3 3-1 3 4-2 3 2 3-3 5-3-1-1 4h-4l-1-4-3 1-3-5 2-3-2-3 3-4 3 1z"/><circle cx="12" cy="12" r="3" fill="#facc15"/>')]
-            ];
-            nav.innerHTML = tabs.map(([id, label, icon]) => `<button type="button" data-tab="${id}">${icon}<span>${label}</span></button>`).join('');
-            menuScreen.append($('coin-count'), nav); // coins float above the Collection tab
-            const go = e => {
-                const btn = e.target.closest('button');
-                if (!btn || btn.dataset.tab === state.menuView) return;
-                showMenuView(btn.dataset.tab);
-                setTimeout(() => { SoundFX.unlock(); SoundFX.pickup(); }, 0);
-            };
-            nav.addEventListener('pointerdown', go);
-            nav.addEventListener('click', e => { if (e.detail === 0) go(e); }); // keyboard
-        })();
-
-        // Boot app icon, language grid, board, shaders, and start on the Menu Screen
-        AppIconGen.inject();
-        buildLanguageGrid();
-        buildHeroFan();
-        JuiceFX.resize();
-        initSlots();
-        checkUnlocks(true);
-        applyCardBack();
-        applyBackground();
-        ShaderPipeline.init();
-        applyBatterySaver();
-        applyTranslations();
-        window.addEventListener('load', () => { JuiceFX.resize(); ShaderPipeline.resize(); });
-        // Older saves kept the daily in the normal slot: move it across
-        try {
-            const old = localStorage.getItem(GAME_KEY);
-            if (old && JSON.parse(old).daily) { localStorage.setItem(DAILY_KEY, old); localStorage.setItem(SLOT_KEY, 'daily'); localStorage.removeItem(GAME_KEY); }
-        } catch (err) {}
-        let slot = '';
-        try { slot = localStorage.getItem(SLOT_KEY); } catch (err) {}
-        if (!((slot === 'daily' && restoreGame(DAILY_KEY) && state.daily === dayKey()) ||
-              (slot === 'weekly' && restoreGame(WEEKLY_KEY) && state.weekly === weekKey()))) {
-            if (!restoreGame()) { state.daily = ''; state.weekly = ''; state.started = false; startNewGame(); }
-        }
-        else if (state.winnable && !state.batterySaver) requestSolve(state.drawCount);
-        openMenu('home');
-
-        /* CUSTOM SVG ICONS: emoji in the text act as placeholders and are swapped for these on screen */
-        (() => {
-            const O = 'stroke="#111" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"';
-            const icon = body => `<svg viewBox="0 0 24 24" aria-hidden="true" style="display:inline-block;width:1.15em;height:1.15em;vertical-align:-0.22em">${body}</svg>`;
-            const flag = body => icon(`${body}<rect x="1" y="4" width="22" height="16" rx="2" fill="none" stroke="#111" stroke-width="1.8"/>`);
-            const rect = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
-            const rows = (a, b, c) => rect(1, 4, 22, 5.4, a) + rect(1, 9.3, 22, 5.4, b) + rect(1, 14.6, 22, 5.4, c);
-            const cols = (a, b, c) => rect(1, 4, 7.4, 16, a) + rect(8.3, 4, 7.4, 16, b) + rect(15.6, 4, 7.4, 16, c);
-            const body = `<rect x="4" y="10" width="16" height="12" rx="3" fill="#facc15" ${O}/><circle cx="12" cy="16" r="1.8" fill="#111"/>`;
-            const line = d => `<path d="${d}" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
-            const ICONS = {
-                '🔒': icon(`<path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" ${O}/>${body}`),
-                '🔓': icon(`<path d="M8 10V6a4 4 0 0 1 8 0" fill="none" ${O}/>${body}`),
-                '👑': icon(`<path d="M3 8l5 4 4-7 4 7 5-4-2 12H5z" fill="#facc15" ${O}/>`),
-                '🪙': icon(`<circle cx="12" cy="12" r="10" fill="#facc15" ${O}/><circle cx="12" cy="12" r="6" fill="#fde047" ${O}/>`),
-                '🏆': icon(`<path d="M7 5H3c0 4 2 6 5 6M17 5h4c0 4-2 6-5 6" fill="none" ${O}/><path d="M7 3h10v6a5 5 0 0 1-10 0zM10 14h4v4h3v3H7v-3h3z" fill="#facc15" ${O}/>`),
-                '📅': icon(`<rect x="3" y="5" width="18" height="16" rx="3" fill="#fff" ${O}/><path d="M3 10h18" ${O}/><path d="M8 3v4M16 3v4" ${O}/><rect x="13" y="13" width="4" height="4" fill="#EE2424"/>`),
-                '✅': icon(`<rect x="2" y="2" width="20" height="20" rx="6" fill="#4ade80" ${O}/><path d="M7 12l3.5 3.5L17 9" fill="none" ${O}/>`),
-                '✓': icon(line('M4 13l5 5L20 7')),
-                '←': icon(line('M20 12H5M11 5l-7 7 7 7')),
-                '🇺🇸': flag(rect(1, 4, 22, 16, '#fff') + [4, 8.6, 13.2, 17.8].map(y => rect(1, y, 22, 2.2, '#dc2626')).join('') + rect(1, 4, 11, 9, '#1e3a8a')),
-                '🇪🇸': flag(rect(1, 4, 22, 16, '#dc2626') + rect(1, 8, 22, 8, '#facc15')),
-                '🇫🇷': flag(cols('#1d4ed8', '#fff', '#dc2626')),
-                '🇩🇪': flag(rows('#111', '#dc2626', '#facc15')),
-                '🇮🇹': flag(cols('#15803d', '#fff', '#dc2626')),
-                '🇵🇹': flag(rect(1, 4, 22, 16, '#dc2626') + rect(1, 4, 9, 16, '#15803d') + '<circle cx="10" cy="12" r="3.5" fill="#facc15"/>'),
-                '🇯🇵': flag(rect(1, 4, 22, 16, '#fff') + '<circle cx="12" cy="12" r="4.5" fill="#dc2626"/>'),
-                '🇰🇷': flag(rect(1, 4, 22, 16, '#fff') + '<path d="M7.5 12a4.5 4.5 0 0 1 9 0z" fill="#dc2626"/><path d="M7.5 12a4.5 4.5 0 0 0 9 0z" fill="#1d4ed8"/>'),
-                '🇨🇳': flag(rect(1, 4, 22, 16, '#dc2626') + '<path d="M7 6l1.2 3.4-3-2.1h3.6l-3 2.1z" fill="#facc15"/>'),
-                '🇷🇺': flag(rows('#fff', '#1d4ed8', '#dc2626'))
-            };
-            const split = new RegExp(`(${Object.keys(ICONS).join('|')})`, 'u');
-            const swap = root => {
-                const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), found = [];
-                for (let n = root.nodeType === 3 ? root : walker.nextNode(); n; n = walker.nextNode()) {
-                    if (split.test(n.nodeValue) && !/^(SCRIPT|STYLE)$/.test(n.parentNode?.nodeName)) found.push(n);
-                }
-                found.forEach(n => {
-                    const frag = document.createDocumentFragment();
-                    n.nodeValue.split(split).forEach(part => {
-                        if (ICONS[part]) frag.appendChild(document.createRange().createContextualFragment(ICONS[part]));
-                        else if (part) frag.appendChild(document.createTextNode(part));
-                    });
-                    n.replaceWith(frag);
-                });
-            };
-            new MutationObserver(list => list.forEach(m => {
-                if (m.type === 'characterData') swap(m.target);
-                else m.addedNodes.forEach(n => { if (n.isConnected) swap(n); });
-            })).observe(document.body, { childList: true, subtree: true, characterData: true });
-            swap(document.body);
-        })();
-
-        /* HOLD TO PREVIEW: hides the menu while the button is held down */
-        (() => {
-            const peek = document.createElement('button');
-            peek.type = 'button'; peek.id = 'btn-peek'; peek.className = 'chunky-btn chunky-btn-accent';
-            peek.textContent = 'Hold to Preview';
-            document.getElementById('view-shaders').appendChild(peek);
-            const look = on => { document.getElementById('menu-screen').style.opacity = on ? '0' : ''; };
-            peek.addEventListener('pointerdown', e => { e.preventDefault(); peek.setPointerCapture?.(e.pointerId); look(true); });
-            ['pointerup', 'pointercancel', 'lostpointercapture', 'blur'].forEach(type => peek.addEventListener(type, () => look(false)));
-            peek.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') look(true); });
-            peek.addEventListener('keyup', () => look(false));
-            peek.addEventListener('contextmenu', e => e.preventDefault());
-        })();
-
-        /* Pages for the big grids, and shrink-to-fit for short screens */
-        (() => {
-            const PER_PAGE = 9;
-            ['shader-grid', 'bg-grid', 'back-grid', 'ach-list'].forEach(id => {
-                const grid = document.getElementById(id), pager = document.createElement('div');
-                pager.className = 'pager';
-                pager.innerHTML = '<button type="button" class="chunky-btn" aria-label="Previous page">‹</button><span></span><button type="button" class="chunky-btn" aria-label="Next page">›</button>';
-                if (id === 'ach-list') grid.before(pager); else grid.parentElement.prepend(pager); // above the grid, so its height never moves the arrows
-                const [prev, next] = pager.querySelectorAll('button'), label = pager.querySelector('span');
-                let page = 0, tallest = 0, swipe = null;
-                const per = id === 'ach-list' ? 6 : PER_PAGE;
-                const show = () => {
-                    const pages = Math.max(1, Math.ceil(grid.children.length / per));
-                    page = (page + pages) % pages;
-                    [...grid.children].forEach((el, i) => { el.style.display = Math.floor(i / per) === page ? '' : 'none'; });
-                    label.textContent = matchMedia('(pointer: coarse)').matches
-                        ? Array.from({ length: pages }, (_, i) => i === page ? '●' : '○').join(' ')
-                        : `${page + 1} / ${pages}`;
-                    // hold the tallest page's height so the swipe area doesn't shrink
-                    tallest = Math.max(tallest, grid.offsetHeight);
-                    if (tallest) grid.style.minHeight = `${tallest}px`;
-                };
-                prev.addEventListener('click', () => { SoundFX.pickup(); page--; show(); });
-                next.addEventListener('click', () => { SoundFX.pickup(); page++; show(); });
-                new MutationObserver(show).observe(grid, { childList: true });
-
-                const area = grid.parentElement;
-                area.classList.add('swipe-area');
-                area.addEventListener('touchstart', e => {
-                    swipe = e.target.closest('input') || e.touches.length > 1 ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0 };
-                }, { passive: true });
-                area.addEventListener('touchmove', e => {
-                    if (!swipe) return;
-                    const dx = e.touches[0].clientX - swipe.x;
-                    if (Math.abs(dx) < Math.abs(e.touches[0].clientY - swipe.y)) return;
-                    swipe.dx = dx; grid.style.transform = `translateX(${dx}px)`; // page follows the finger
-                }, { passive: true });
-                const release = () => {
-                    if (!swipe) return;
-                    const { dx } = swipe; swipe = null;
-                    grid.style.transform = '';
-                    if (Math.abs(dx) < 50) return;
-                    page += dx < 0 ? 1 : -1; show(); SoundFX.pickup();
-                    grid.animate?.([{ transform: `translateX(${dx < 0 ? 60 : -60}px)`, opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 160, easing: 'ease-out' });
-                };
-                area.addEventListener('touchend', release);
-                area.addEventListener('touchcancel', release);
-                show();
-            });
-
-        })();
-    </script>
-</body>
-</html>
+       
