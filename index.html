@@ -5946,5 +5946,73 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
     else { await wait(500); boot.remove(); }
 })();
 </script>
+<script>
+/* BACKGROUND MUSIC: files live in the "audio" folder next to this page */
+(() => {
+    const TRACKS = ['blue_499', 'blue_762', 'chill_257', 'dawn_819', 'dawn_961', 'haze_280', 'lofi_349', 'lofi_481',
+        'night_616', 'rain_613', 'rain_793', 'sky_964', 'soul_470', 'tape_686', 'vinyl_319'];
+    const VOLUME = 0.3; // 0 to 1
+    const audio = new Audio();
+    let queue = [], failures = 0, ctx = null, on = true;
+    try { on = localStorage.getItem('juicy-music') !== 'off'; } catch (e) {}
+
+    // Every track plays once, in random order, before any repeats
+    function next() {
+        if (!queue.length) {
+            queue = [...TRACKS];
+            for (let i = queue.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [queue[i], queue[j]] = [queue[j], queue[i]];
+            }
+        }
+        audio.src = `audio/${queue.pop()}.opus`;
+        play();
+    }
+    function play() {
+        if (!on || document.hidden) return;
+        if (!audio.src) return next();
+        // A volume control that also works on iPhone (it ignores audio.volume)
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!ctx && AC && location.protocol !== 'file:') {
+            ctx = new AC();
+            const gain = ctx.createGain();
+            gain.gain.value = VOLUME;
+            ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination);
+        }
+        if (!ctx) audio.volume = VOLUME;
+        else if (ctx.state !== 'running') ctx.resume();
+        audio.play().catch(() => {}); // blocked until the first tap
+    }
+    audio.addEventListener('ended', next);
+    audio.addEventListener('playing', () => { failures = 0; });
+    audio.addEventListener('error', () => { if (++failures < TRACKS.length) next(); });
+
+    // Settings button, under Sound
+    const button = document.createElement('button');
+    button.id = 'btn-toggle-music';
+    button.className = 'menu-tile is-row';
+    button.innerHTML = '<span class="tile-icon" aria-hidden="true">🎵</span><span class="tile-label">Music</span><span class="menu-badge"></span>';
+    const show = () => {
+        const badge = button.querySelector('.menu-badge');
+        badge.textContent = on ? 'ON' : 'OFF';
+        badge.classList.toggle('is-on', on);
+    };
+    show();
+    document.getElementById('btn-toggle-sound').after(button);
+    button.addEventListener('click', () => {
+        on = !on;
+        try { localStorage.setItem('juicy-music', on ? 'on' : 'off'); } catch (e) {}
+        show();
+        if (on) play(); else audio.pause();
+        showToast(on ? 'Music on' : 'Music off');
+    });
+
+    // Browsers only allow sound after the player has touched the page
+    ['pointerup', 'touchend', 'click', 'keydown'].forEach(type => document.addEventListener(type, e => {
+        if (audio.paused && !e.target.closest?.('#btn-toggle-music')) play();
+    }, true));
+    document.addEventListener('visibilitychange', () => { if (document.hidden) audio.pause(); else play(); });
+})();
+</script>
 </body>
 </html>
