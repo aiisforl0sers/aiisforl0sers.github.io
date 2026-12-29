@@ -866,16 +866,18 @@
         #coin-shop { display: none; }
         #view-shaders .shader-option { min-height: 72px; }
     
-body.real-table,body.real-table #menu-screen{background:url("realistic_art/backgrounds/table_background.png") center/cover fixed,#023320}
-body.real-deck .playing-card{border:0;background:none;border-radius:6%/4.3%}
-body.real-deck .playing-card .card-face,body.real-deck .playing-card .card-back{background:var(--art) center/100% 100% no-repeat;border-radius:inherit;padding:0}
+body.real-table,body.real-table #menu-screen{background:url("realistic_art/backgrounds/table_background.png") center/cover,#023320}
+/* .has-art is only set once that card's picture has loaded, so a slow or missing file never leaves a blank card */
+body.real-deck .playing-card:is(.is-facedown,.has-art){border:0;background:none;border-radius:6%/4.3%}
+body.real-deck .playing-card.has-art .card-face,body.real-deck .playing-card.is-facedown .card-back{background:var(--art) center/100% 100% no-repeat;border-radius:inherit;padding:0}
 body.real-deck .playing-card .card-back{--art:url("realistic_art/cards/card%20back.png")}
-body.real-deck .card-face>*,body.real-deck .card-back>*{display:none}
-body.real-deck .playing-card.is-covered .card-face>.card-art-header{display:flex;background:#fff;border-radius:inherit;padding:0 8%}
-body.real-deck .playing-card.is-covered .header-rank{font-size:calc(var(--card-w) * 0.27)}
-body.real-deck .playing-card.is-covered .header-rank.is-ten{font-size:calc(var(--card-w) * 0.23)}
-body.real-deck .playing-card.is-covered .header-suit{width:calc(var(--card-w) * 0.23);height:calc(var(--card-w) * 0.23)}
-body.real-deck .playing-card.is-covered .card-face{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.45)}
+body.real-deck .has-art .card-face>*,body.real-deck .is-facedown .card-back>*{display:none}
+body.real-deck .playing-card.has-art.is-covered .card-face>.card-art-header{display:flex;background:#fff;border-radius:inherit;padding:0 8%}
+body.real-deck .playing-card.has-art.is-covered .header-rank{font-size:calc(var(--card-w) * 0.27)}
+body.real-deck .playing-card.has-art.is-covered .header-rank.is-ten{font-size:calc(var(--card-w) * 0.23)}
+body.real-deck .playing-card.has-art.is-covered .header-suit{width:calc(var(--card-w) * 0.23);height:calc(var(--card-w) * 0.23)}
+body.real-deck .playing-card.has-art.is-covered .card-face{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.45)}
+body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #facc15;pointer-events:none}
 </style>
 </head>
 <body class="flex flex-col items-center">
@@ -1971,22 +1973,35 @@ body.real-deck .playing-card.is-covered .card-face{background:#fff;box-shadow:in
                     const img = cache[url] = new Image();
                     img.onload = () => {
                         if (url === TABLE) { applyBackground(); ShaderPipeline.refreshBackground(); }
-                        else { applyCardBack(); ShaderPipeline.refreshCards(); }
+                        else queueCardRefresh();
                     };
                     img.src = url;
                 }
                 return cache[url].naturalWidth ? cache[url] : null;
             }
+            // Many cards finish loading at once: redraw them together, once per frame
+            let queued = false;
+            function queueCardRefresh() {
+                if (queued) return;
+                queued = true;
+                requestAnimationFrame(() => { queued = false; applyCardBack(); ShaderPipeline.refreshCards(); });
+            }
             // Browsers block local files from the shader canvas, so only draw them there when hosted
             const forCanvas = url => location.protocol === 'file:' ? null : get(url);
             // Download the whole deck at once, so no card has to wait when it first turns over
+            let loading = null;
             function preload() {
+                if (loading) return loading;
                 const urls = [BACK, ...['clubs', 'diamonds', 'hearts', 'spades'].flatMap(suit => Array.from({ length: 13 }, (_, i) => face(i + 1, suit)))];
                 urls.forEach(get);
-                return Promise.all(urls.map(url => cache[url].decode().then(() => true, () => false))).then(all => all.every(Boolean));
+                return loading = Promise.all(urls.map(url => cache[url].decode().then(() => true, () => false))).then(all => all.every(Boolean));
             }
             return { BACK, TABLE, face, get, forCanvas, preload };
         })();
+
+        function markCardArt(el) {
+            el.classList.toggle('has-art', cardBack === 'back_realistic' && !!RealArt.get(RealArt.face(Number(el.dataset.rank), el.dataset.suit)));
+        }
 
         function applyCardBack() {
             const b = BACKS[cardBack], root = document.documentElement.style;
@@ -1995,6 +2010,7 @@ body.real-deck .playing-card.is-covered .card-face{background:#fff;box-shadow:in
             if (cardBack === 'back_realistic') RealArt.preload();
             document.body.classList.toggle('real-deck', cardBack === 'back_realistic' && !!RealArt.get(RealArt.BACK));
             document.body.classList.toggle('champion', goldOn());
+            document.querySelectorAll('.playing-card').forEach(markCardArt);
             const goldBtn = document.getElementById('btn-gold-edges');
             if (goldBtn) {
                 goldBtn.style.display = unlocked.includes('champion_back') ? '' : 'none';
@@ -2024,7 +2040,8 @@ body.real-deck .playing-card.is-covered .card-face{background:#fff;box-shadow:in
                 btn.className = 'shader-option' + (id === background ? ' is-selected' : '');
                 btn.style.opacity = locked ? '0.55' : '';
                 btn.innerHTML = `<span class="shader-swatch" style="background:${id === 'bg_realistic' ? `url('${RealArt.TABLE}') center/cover, ${dark}` : `radial-gradient(circle at 50% 25%, ${light}, ${dark})`}"></span>
-                    <span>${locked ? (isShopItem(id) ? '' : '🏆 ') + hintText(id) : id === 'bg_realistic' ? 'Realistic' : itemName(id) || tr().classicFelt}</span>`;
+                    <span>${id === 'bg_realistic' ? 'Realistic' : itemName(id) || tr().classicFelt}</span>
+                    ${locked ? `<span style="font-size:0.75rem">${isShopItem(id) ? '' : '🏆 '}${hintText(id)}</span>` : ''}`;
                 btn.addEventListener('click', () => {
                     SoundFX.pickup();
                     if (locked) { offerPurchase(id, renderBackgrounds); return; }
@@ -2044,11 +2061,12 @@ body.real-deck .playing-card.is-covered .card-face{background:#fff;box-shadow:in
                 btn.className = 'shader-option' + (id === cardBack ? ' is-selected' : '');
                 btn.style.opacity = locked ? '0.55' : '';
                 btn.innerHTML = `<span class="shader-swatch" style="${id === 'back_realistic' ? `background:url('${RealArt.BACK}') center/cover;` : ''}${id === 'back_realistic' ? '' : `background:repeating-linear-gradient(${{ stripes: '0deg', bars: '90deg' }[b.pattern] || '45deg'}, ${b.inner} 0 7px, ${b.gem} 7px 10px);`}border-color:${b.outer}"></span>
-                    <span>${locked ? (isShopItem(id) ? '' : '🏆 ') + hintText(id) : id === 'back_realistic' ? 'Realistic' : itemName(id) || tr().classic}</span>`;
+                    <span>${id === 'back_realistic' ? 'Realistic' : itemName(id) || tr().classic}</span>
+                    ${locked ? `<span style="font-size:0.75rem">${isShopItem(id) ? '' : '🏆 '}${hintText(id)}</span>` : ''}`;
                 btn.addEventListener('click', () => {
                     SoundFX.pickup();
                     if (locked) { offerPurchase(id, renderUnlocks); return; }
-                    cardBack = id; saveUnlocks(); applyCardBack(); ShaderPipeline.refreshBack(); renderUnlocks();
+                    cardBack = id; saveUnlocks(); applyCardBack(); ShaderPipeline.refreshCards(); renderUnlocks();
                 });
                 grid.appendChild(btn);
             });
@@ -2728,8 +2746,12 @@ body.real-deck .playing-card.is-covered .card-face{background:#fff;box-shadow:in
                 const bw = metrics.borderW;
                 ctx.save();
                 ctx.translate(c.x, c.y);
-                const art = cardBack === 'back_realistic' && RealArt.get(RealArt.face(c.rank, c.suit));
-                if (art) { ctx.drawImage(art, 0, 0, w, h); ctx.restore(); return; }
+                const art = cardBack === 'back_realistic' && RealArt.forCanvas(RealArt.face(c.rank, c.suit));
+                if (art) {
+                    ctx.drawImage(art, 0, 0, w, h);
+                    if (goldOn()) { roundRectPath(1, 1, w - 2, h - 2, w * 0.06); ctx.lineWidth = 2; ctx.strokeStyle = '#facc15'; ctx.stroke(); }
+                    ctx.restore(); return;
+                }
                 roundRectPath(0, 0, w, h, metrics.radius);
                 ctx.fillStyle = '#ffffff';
                 ctx.fill();
@@ -3286,10 +3308,10 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
             // Hidden picture for the 3D lighting: red/green = position on the card, blue = height off the table
             const mapCanvas = document.createElement('canvas'), mapCtx = mapCanvas.getContext('2d');
             let mapTexture = null;
-            function drawCardMap(transform, w, h, lifted) {
+            function drawCardMap(transform, w, h, radius, lifted) {
                 mapCtx.save();
                 mapCtx.setTransform(transform);
-                roundRect(mapCtx, 0, 0, w, h, metrics.radius); mapCtx.clip();
+                roundRect(mapCtx, 0, 0, w, h, radius); mapCtx.clip();
                 mapCtx.fillStyle = `rgb(0,0,${lifted ? 255 : 102})`; mapCtx.fillRect(0, 0, w, h);
                 mapCtx.globalCompositeOperation = 'lighter';
                 [[w, 0, '#f00'], [0, h, '#0f0']].forEach(([x, y, color]) => {
@@ -3431,6 +3453,7 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
                 c.imageSmoothingQuality = 'high';
                 roundRect(c, 0, 0, w, h, w * 0.06); c.clip();
                 c.drawImage(img, 0, 0, w, h);
+                if (goldOn()) { roundRect(c, 1, 1, w - 2, h - 2, w * 0.06); c.lineWidth = 2; c.strokeStyle = '#facc15'; c.stroke(); }
                 return sp;
             }
 
@@ -3489,7 +3512,10 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
                 if (cached) return cached;
                 const art = drawArt(RealArt.face(Number(cardEl.dataset.rank), cardEl.dataset.suit));
                 if (art) {
-                    if (isCovered) drawArtHeader(art.getContext('2d'), cardEl);
+                    if (isCovered) {
+                        const c = art.getContext('2d'); drawArtHeader(c, cardEl);
+                        if (goldOn()) { roundRect(c, 1, 1, metrics.cardW - 2, metrics.cardH - 2, metrics.cardW * 0.06); c.lineWidth = 2; c.strokeStyle = '#facc15'; c.stroke(); }
+                    }
                     cardSpriteCache.set(key, art); return art;
                 }
                 const w = metrics.cardW, h = metrics.cardH, bw = metrics.borderW;
@@ -3631,14 +3657,16 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
                 ctx.scale(Math.hypot(m.a, m.b) * ix, Math.hypot(m.c, m.d) * iy);
                 ctx.translate(-w * 0.5, -h * 0.5);
                 const isDragging = cardEl.classList.contains('is-dragging');
-                if (cardEl.classList.contains('hint-highlight')) drawFastGlow(ctx, 0, 0, w, h, metrics.radius, Math.max(4, bw * 0.65) + pulse * 1.5, pulse, true);
+                const artUrl = cardEl.classList.contains('is-facedown') ? RealArt.BACK : RealArt.face(Number(cardEl.dataset.rank), cardEl.dataset.suit);
+                const radius = cardBack === 'back_realistic' && RealArt.forCanvas(artUrl) ? w * 0.06 : metrics.radius;
+                if (cardEl.classList.contains('hint-highlight')) drawFastGlow(ctx, 0, 0, w, h, radius, Math.max(4, bw * 0.65) + pulse * 1.5, pulse, true);
                 else if (cardEl.classList.contains('drop-highlight') || (cardEl.classList.contains('hover-highlight') && (!isDragging || cardEl.classList.contains('touch-drag')))) {
-                    drawFastGlow(ctx, 0, 0, w, h, metrics.radius, Math.max(3, bw * (cardEl.classList.contains('drop-highlight') ? 0.65 : 0.45)), pulse, false);
+                    drawFastGlow(ctx, 0, 0, w, h, radius, Math.max(3, bw * (cardEl.classList.contains('drop-highlight') ? 0.65 : 0.45)), pulse, false);
                 }
-                roundRect(ctx, 0, isDragging ? Math.max(8, bw * 1.2) : Math.max(3, bw * 0.55), w, h, metrics.radius);
+                roundRect(ctx, 0, isDragging ? Math.max(8, bw * 1.2) : Math.max(3, bw * 0.55), w, h, radius);
                 ctx.fillStyle = isDragging ? 'rgba(0,0,0,0.42)' : 'rgba(0,0,0,0.34)'; ctx.fill();
                 const sprite = cardEl.classList.contains('is-facedown') ? getBackSprite() : getCardSprite(cardEl, cardEl.classList.contains('is-covered'));
-                if (activeId === 'realistic') drawCardMap(ctx.getTransform(), w, h, isDragging);
+                if (activeId === 'realistic') drawCardMap(ctx.getTransform(), w, h, radius, isDragging);
                 ctx.drawImage(sprite, 0, 0, w, h); ctx.restore();
             }
 
@@ -4313,6 +4341,7 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
                 </div>
                 <div class="card-back"><div class="card-back-inner"><div class="card-back-emblem"></div></div></div>
             `;
+            markCardArt(el);
             boardEl.appendChild(el);
             cardElements.set(card.id, el);
             return el;
@@ -5115,12 +5144,12 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
             btnHint.disabled = left === 0 || ruleNow() === 'nohint';
         }
 
-        // A hint is only spent when something is actually highlighted
+        // A hint is only spent when it shows a move. Being told to draw is free.
         function showHint() {
             // A hint still on screen, or none left: nothing to spend
             if (dragState || hintTimeout || state.hintsUsed >= MAX_HINTS || ruleNow() === 'nohint') return;
-            revealHint();
-            if (!hintTimeout) return;
+            const justDraw = revealHint() === 'draw';
+            if (!hintTimeout || justDraw) return;
             state.hintsUsed++;
             updateHintButton();
             saveGame();
@@ -5180,11 +5209,11 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
             }
             if (state.stock.length > 0) {
                 cardElements.get(state.stock[state.stock.length - 1].id)?.classList.add('hint-highlight');
-                hintTimeout = setTimeout(clearHints, 2200); ShaderPipeline.markDirty(2300); return;
+                hintTimeout = setTimeout(clearHints, 2200); ShaderPipeline.markDirty(2300); return 'draw';
             }
             if (state.waste.length > 0 && ruleNow() !== 'onepass') {
                 slotElements.stock.classList.add('hint-highlight');
-                hintTimeout = setTimeout(clearHints, 2200); ShaderPipeline.markDirty(2300); return;
+                hintTimeout = setTimeout(clearHints, 2200); ShaderPipeline.markDirty(2300); return 'draw';
             }
             showToast(tr().noMoves);
         }
