@@ -3247,8 +3247,8 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
                 const vw = Math.max(1, window.innerWidth);
                 const vh = Math.max(1, window.innerHeight);
                 const dpr = window.devicePixelRatio || 1;
-                if (vw * vh > 850000) return 1.0;
-                return Math.min(dpr, 1.35);
+                if (vw * vh > 850000) return Math.min(dpr, 1.5);
+                return Math.min(dpr, 2);
             }
 
             function drawSuit(ctx, suitId, x, y, size, color) {
@@ -3718,8 +3718,8 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
                         slowFrameAccum += dt; slowFrameCount++;
                         if (slowFrameCount >= 24) {
                             const avgDt = slowFrameAccum / slowFrameCount; slowFrameAccum = 0; slowFrameCount = 0;
-                            if (avgDt > 24.5 && resScale > 0.62 && now - lastAdaptTs > 900) {
-                                resScale = Math.max(0.62, Math.round((resScale - 0.14) * 100) / 100);
+                            if (avgDt > 24.5 && resScale > 0.8 && now - lastAdaptTs > 900) {
+                                resScale = Math.max(0.8, Math.round((resScale - 0.14) * 100) / 100);
                                 lastAdaptTs = now; updateCanvasSize();
                             }
                         }
