@@ -1967,13 +1967,20 @@ body.real-deck .card-face>*,body.real-deck .card-back>*{display:none}
             }
             // Browsers block local files from the shader canvas, so only draw them there when hosted
             const forCanvas = url => location.protocol === 'file:' ? null : get(url);
-            return { BACK, TABLE, face, get, forCanvas };
+            // Download the whole deck at once, so no card has to wait when it first turns over
+            function preload() {
+                const urls = [BACK, ...['clubs', 'diamonds', 'hearts', 'spades'].flatMap(suit => Array.from({ length: 13 }, (_, i) => face(i + 1, suit)))];
+                urls.forEach(get);
+                return Promise.all(urls.map(url => cache[url].decode().then(() => true, () => false))).then(all => all.every(Boolean));
+            }
+            return { BACK, TABLE, face, get, forCanvas, preload };
         })();
 
         function applyCardBack() {
             const b = BACKS[cardBack], root = document.documentElement.style;
             root.setProperty('--back-outer', b.outer); root.setProperty('--back-inner', b.inner); root.setProperty('--back-gem', b.gem);
             document.body.dataset.back = b.pattern;
+            if (cardBack === 'back_realistic') RealArt.preload();
             document.body.classList.toggle('real-deck', cardBack === 'back_realistic' && !!RealArt.get(RealArt.BACK));
             document.body.classList.toggle('champion', goldOn());
             const goldBtn = document.getElementById('btn-gold-edges');
@@ -2709,6 +2716,8 @@ body.real-deck .card-face>*,body.real-deck .card-back>*{display:none}
                 const bw = metrics.borderW;
                 ctx.save();
                 ctx.translate(c.x, c.y);
+                const art = cardBack === 'back_realistic' && RealArt.get(RealArt.face(c.rank, c.suit));
+                if (art) { ctx.drawImage(art, 0, 0, w, h); ctx.restore(); return; }
                 roundRectPath(0, 0, w, h, metrics.radius);
                 ctx.fillStyle = '#ffffff';
                 ctx.fill();
@@ -5784,7 +5793,7 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
     let failed = false;
     async function check(label, test, required) {
         let ok = false;
-        try { ok = await Promise.race([Promise.resolve(test()), wait(5000).then(() => false)]); } catch (err) {}
+        try { ok = await Promise.race([Promise.resolve(test()), wait(label === 'Card art' ? 20000 : 5000).then(() => false)]); } catch (err) {}
         const li = document.createElement('li');
         li.textContent = `${ok ? '✓' : '✗'} ${label}${ok ? '' : required ? ' failed' : ' unavailable'}`;
         if (!ok) li.className = 'bad';
@@ -5802,6 +5811,7 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
     }, true);
     await check('Styles', () => !!window.tailwind, true);
     await check('Game', () => !window.bootErrors.length, true);
+    if (cardBack === 'back_realistic') { bar.max = 7; await check('Card art', () => RealArt.preload()); }
     await check('Saving', () => { localStorage.setItem('boot-test', '1'); localStorage.removeItem('boot-test'); return true; });
     await check('Sound', () => !!(window.AudioContext || window.webkitAudioContext));
     await check('Visual effects', () => !!document.createElement('canvas').getContext('webgl'));
