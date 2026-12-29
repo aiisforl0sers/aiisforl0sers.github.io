@@ -871,6 +871,11 @@ body.real-deck .playing-card{border:0;background:none;border-radius:6%/4.3%}
 body.real-deck .playing-card .card-face,body.real-deck .playing-card .card-back{background:var(--art) center/100% 100% no-repeat;border-radius:inherit;padding:0}
 body.real-deck .playing-card .card-back{--art:url("realistic_art/cards/card%20back.png")}
 body.real-deck .card-face>*,body.real-deck .card-back>*{display:none}
+body.real-deck .playing-card.is-covered .card-face>.card-art-header{display:flex;background:#fff;border-radius:inherit;padding:0 8%}
+body.real-deck .playing-card.is-covered .header-rank{font-size:calc(var(--card-w) * 0.27)}
+body.real-deck .playing-card.is-covered .header-rank.is-ten{font-size:calc(var(--card-w) * 0.23)}
+body.real-deck .playing-card.is-covered .header-suit{width:calc(var(--card-w) * 0.23);height:calc(var(--card-w) * 0.23)}
+body.real-deck .playing-card.is-covered .card-face{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.45)}
 </style>
 </head>
 <body class="flex flex-col items-center">
@@ -1838,7 +1843,10 @@ body.real-deck .card-face>*,body.real-deck .card-back>*{display:none}
             parchment: { name: 'Old Parchment', hint: 'Play 28 games', met: () => stats.played >= 28 },
             snow: { name: 'Snowfall', hint: 'Win 9 games', met: () => stats.won >= 9 },
             matrix: { name: 'Code Rain', hint: 'Win 12 games', met: () => stats.won >= 12 },
-            aurora: { name: 'Aurora', hint: 'Win 18 games', met: () => stats.won >= 18 }
+            aurora: { name: 'Aurora', hint: 'Win 18 games', met: () => stats.won >= 18 },
+            bg_realistic: { name: 'Realistic Table', hint: 'Play 20 games', met: () => stats.played >= 20 },
+            back_realistic: { name: 'Realistic Deck', hint: 'Play 30 games', met: () => stats.played >= 30 },
+            realistic: { name: 'Realistic Light', hint: 'Play 40 games', met: () => stats.played >= 40 }
         };
         const BACKS = {
             classic: { name: 'Classic', outer: '#2563eb', inner: '#1d4ed8', gem: '#facc15', pattern: 'diamond' },
@@ -1905,6 +1913,10 @@ body.real-deck .card-face>*,body.real-deck .card-back>*{display:none}
             background = BACKGROUNDS[u.background] ? u.background : 'felt';
         } catch (err) {}
         const isLocked = id => Boolean(UNLOCKS[id]) && !unlocked.includes(id);
+
+        // A saved choice that now has to be bought goes back to the free one
+        if (isLocked(cardBack)) cardBack = 'classic';
+        if (isLocked(background)) background = 'felt';
 
         // True once every ordinary item has been earned or bought
         const hasEverything = () => Object.keys(UNLOCKS).every(k => k.startsWith('champion') || unlocked.includes(k));
@@ -1999,7 +2011,7 @@ body.real-deck .card-face>*,body.real-deck .card-back>*{display:none}
 
         // Plain option first, then newest unlocks, then what's still locked. Golden Age always stays last.
         const frontRank = (id, i) => id === 'champion_fx' ? 3e6
-            : ['off', 'realistic', 'classic', 'felt', 'back_realistic', 'bg_realistic'].includes(id) ? -1e6
+            : ['off', 'classic', 'felt'].includes(id) ? -1e6
             : isLocked(id) ? 1e6 + i : -unlocked.indexOf(id);
         const newestFirst = table => Object.entries(table).map((entry, i) => [frontRank(entry[0], i), entry]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 
@@ -3422,6 +3434,17 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
                 return sp;
             }
 
+            // Only the top strip of a covered card shows, so give it a large rank and suit
+            function drawArtHeader(c, cardEl) {
+                const w = metrics.cardW, band = metrics.cardH * 0.19, color = cardEl.dataset.color === 'red' ? '#EE2424' : '#111111';
+                c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, metrics.cardH);
+                c.save(); roundRect(c, 0.5, 0.5, w - 1, metrics.cardH - 1, w * 0.06); c.lineWidth = 1; c.strokeStyle = 'rgba(0,0,0,0.45)'; c.stroke(); c.restore();
+                c.fillStyle = color; c.textAlign = 'left'; c.textBaseline = 'middle';
+                c.font = `700 ${Math.round(w * (cardEl.dataset.rank === '10' ? 0.23 : 0.27))}px Fredoka, sans-serif`;
+                c.fillText(cardEl.dataset.label, w * 0.08, band * 0.55);
+                const size = w * 0.23; drawSuit(c, cardEl.dataset.suit, w * 0.92 - size, band * 0.52 - size / 2, size, color);
+            }
+
             function getBackSprite() {
                 ensureSpriteCacheCurrent();
                 if (backSprite) return backSprite;
@@ -3465,7 +3488,10 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
                 const cached = cardSpriteCache.get(key);
                 if (cached) return cached;
                 const art = drawArt(RealArt.face(Number(cardEl.dataset.rank), cardEl.dataset.suit));
-                if (art) { cardSpriteCache.set(key, art); return art; }
+                if (art) {
+                    if (isCovered) drawArtHeader(art.getContext('2d'), cardEl);
+                    cardSpriteCache.set(key, art); return art;
+                }
                 const w = metrics.cardW, h = metrics.cardH, bw = metrics.borderW;
                 const sp = document.createElement('canvas');
                 sp.width = Math.max(1, Math.ceil(w * sceneScale)); sp.height = Math.max(1, Math.ceil(h * sceneScale));
