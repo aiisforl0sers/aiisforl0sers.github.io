@@ -11,8 +11,14 @@
     <!-- Fallback inline SVG favicon -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232d7a46'/%3E%3Crect x='22' y='16' width='56' height='74' rx='10' fill='%23ffffff' stroke='%23111111' stroke-width='6'/%3E%3Ctext x='50' y='52' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='34' fill='%23EE2424'%3EA%3C/text%3E%3Cpath d='M50 78 C47 75 34 66 34 56 C34 50 39 46 44 46 C47 46 49 48 50 50 C51 48 53 46 56 46 C61 46 66 50 66 56 C66 66 53 75 50 78 Z' fill='%23EE2424'/%3E%3C/svg%3E">
     <title>Juicy Klondike Solitaire</title>
-    <script src="https://cdn.tailwindcss.com"></script>
 
+    <style>:root{--specks:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300' fill='white'%3E%3Ccircle cx='15' cy='2' r='1.4' opacity='0.12'/%3E%3Ccircle cx='8' cy='78' r='3' opacity='0.09'/%3E%3Ccircle cx='16' cy='144' r='3' opacity='0.06'/%3E%3Ccircle cx='36' cy='172' r='3' opacity='0.09'/%3E%3Ccircle cx='21' cy='192' r='1' opacity='0.09'/%3E%3Ccircle cx='12' cy='256' r='3' opacity='0.07'/%3E%3Ccircle cx='14' cy='283' r='1.4' opacity='0.06'/%3E%3Ccircle cx='54' cy='49' r='3' opacity='0.1'/%3E%3Ccircle cx='47' cy='82' r='1.8' opacity='0.12'/%3E%3Ccircle cx='70' cy='177' r='2.2' opacity='0.08'/%3E%3Ccircle cx='57' cy='194' r='1' opacity='0.08'/%3E%3Ccircle cx='39' cy='250' r='2.2' opacity='0.12'/%3E%3Ccircle cx='50' cy='276' r='1.8' opacity='0.09'/%3E%3Ccircle cx='106' cy='35' r='1' opacity='0.09'/%3E%3Ccircle cx='102' cy='49' r='1' opacity='0.1'/%3E%3Ccircle cx='86' cy='89' r='2.2' opacity='0.11'/%3E%3Ccircle cx='98' cy='169' r='1.4' opacity='0.07'/%3E%3Ccircle cx='90' cy='222' r='1.4' opacity='0.09'/%3E%3Ccircle cx='96' cy='258' r='2.2' opacity='0.12'/%3E%3Ccircle cx='101' cy='298' r='1.8' opacity='0.11'/%3E%3Ccircle cx='118' cy='7' r='1.4' opacity='0.07'/%3E%3Ccircle cx='144' cy='44' r='2.2' opacity='0.08'/%3E%3Ccircle cx='134' cy='148' r='3' opacity='0.11'/%3E%3Ccircle cx='137' cy='178' r='3' opacity='0.09'/%3E%3Ccircle cx='127' cy='202' r='3' opacity='0.06'/%3E%3Ccircle cx='120' cy='262' r='1' opacity='0.09'/%3E%3Ccircle cx='150' cy='6' r='1' opacity='0.06'/%3E%3Ccircle cx='153' cy='45' r='1' opacity='0.08'/%3E%3Ccircle cx='173' cy='93' r='1.8' opacity='0.06'/%3E%3Ccircle cx='168' cy='124' r='2.2' opacity='0.06'/%3E%3Ccircle cx='168' cy='176' r='1.8' opacity='0.1'/%3E%3Ccircle cx='164' cy='213' r='3' opacity='0.13'/%3E%3Ccircle cx='187' cy='257' r='1.8' opacity='0.11'/%3E%3Ccircle cx='184' cy='276' r='1.8' opacity='0.07'/%3E%3Ccircle cx='200' cy='8' r='3' opacity='0.12'/%3E%3Ccircle cx='218' cy='68' r='1.4' opacity='0.12'/%3E%3Ccircle cx='206' cy='102' r='3' opacity='0.14'/%3E%3Ccircle cx='197' cy='138' r='2.2' opacity='0.14'/%3E%3Ccircle cx='223' cy='164' r='1.8' opacity='0.07'/%3E%3Ccircle cx='200' cy='206' r='1.4' opacity='0.14'/%3E%3Ccircle cx='205' cy='249' r='1' opacity='0.12'/%3E%3Ccircle cx='254' cy='28' r='2.2' opacity='0.09'/%3E%3Ccircle cx='228' cy='73' r='1.8' opacity='0.11'/%3E%3Ccircle cx='252' cy='81' r='1' opacity='0.06'/%3E%3Ccircle cx='255' cy='118' r='2.2' opacity='0.12'/%3E%3Ccircle cx='231' cy='171' r='1.8' opacity='0.05'/%3E%3Ccircle cx='245' cy='223' r='1' opacity='0.09'/%3E%3Ccircle cx='226' cy='233' r='1.4' opacity='0.1'/%3E%3Ccircle cx='235' cy='278' r='1.8' opacity='0.06'/%3E%3Ccircle cx='296' cy='25' r='1.8' opacity='0.12'/%3E%3Ccircle cx='267' cy='43' r='3' opacity='0.1'/%3E%3Ccircle cx='285' cy='104' r='1.4' opacity='0.06'/%3E%3Ccircle cx='283' cy='162' r='1' opacity='0.1'/%3E%3Ccircle cx='296' cy='190' r='1' opacity='0.07'/%3E%3C/svg%3E")}</style>
+<script>const SPECKS = [[15,2,1.4,0.12],[8,78,3,0.09],[16,144,3,0.06],[36,172,3,0.09],[21,192,1,0.09],[12,256,3,0.07],[14,283,1.4,0.06],[54,49,3,0.1],[47,82,1.8,0.12],[70,177,2.2,0.08],[57,194,1,0.08],[39,250,2.2,0.12],[50,276,1.8,0.09],[106,35,1,0.09],[102,49,1,0.1],[86,89,2.2,0.11],[98,169,1.4,0.07],[90,222,1.4,0.09],[96,258,2.2,0.12],[101,298,1.8,0.11],[118,7,1.4,0.07],[144,44,2.2,0.08],[134,148,3,0.11],[137,178,3,0.09],[127,202,3,0.06],[120,262,1,0.09],[150,6,1,0.06],[153,45,1,0.08],[173,93,1.8,0.06],[168,124,2.2,0.06],[168,176,1.8,0.1],[164,213,3,0.13],[187,257,1.8,0.11],[184,276,1.8,0.07],[200,8,3,0.12],[218,68,1.4,0.12],[206,102,3,0.14],[197,138,2.2,0.14],[223,164,1.8,0.07],[200,206,1.4,0.14],[205,249,1,0.12],[254,28,2.2,0.09],[228,73,1.8,0.11],[252,81,1,0.06],[255,118,2.2,0.12],[231,171,1.8,0.05],[245,223,1,0.09],[226,233,1.4,0.1],[235,278,1.8,0.06],[296,25,1.8,0.12],[267,43,3,0.1],[285,104,1.4,0.06],[283,162,1,0.1],[296,190,1,0.07]]; // x, y, radius, opacity in a 300px tile
+function drawSpecks(c, w, h) {
+    for (let oy = 0; oy < h; oy += 300) for (let ox = 0; ox < w; ox += 300) SPECKS.forEach(([x, y, r, a]) => {
+        c.fillStyle = `rgba(255,255,255,${a})`; c.beginPath(); c.arc(ox + x, oy + y, r, 0, Math.PI * 2); c.fill();
+    });
+}</script>
     <style>
 @font-face {
   font-family: 'Fredoka';
@@ -63,7 +69,7 @@
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
-#boot{position:fixed;inset:0;z-index:2147483647;display:flex;overflow:auto;padding:20px;color:var(--ink);text-align:center;background-color:var(--felt-dark);background-image:radial-gradient(rgba(255,255,255,.08) 2px,transparent 2px),radial-gradient(circle at 50% 25%,var(--felt-light),var(--felt-dark));background-size:26px 26px,100% 100%}
+#boot{position:fixed;inset:0;z-index:2147483647;display:flex;overflow:auto;padding:20px;color:var(--ink);text-align:center;background-color:var(--felt-dark);background-image:var(--specks),radial-gradient(circle at 50% 25%,var(--felt-light),var(--felt-dark));background-size:300px 300px,100% 100%}
 #boot .boot-wrap{margin:auto;width:min(320px,100%)}
 #boot .boot-fan{display:flex;justify-content:center;height:112px;margin-bottom:-18px}
 #boot .boot-card{width:68px;height:96px;margin:8px -9px 0;background:#fff;border:5px solid var(--ink);border-radius:12px;box-shadow:0 5px 0 rgba(0,0,0,.35);font-size:24px;font-weight:700;line-height:1.05;text-align:left;padding:6px 7px;rotate:var(--a);translate:0 var(--y);animation:boot-hop 1.2s ease-in-out infinite;animation-delay:var(--d)}
@@ -113,9 +119,9 @@
             font-family: 'Fredoka', sans-serif;
             background-color: var(--felt-dark);
             background-image:
-                radial-gradient(rgba(255, 255, 255, 0.08) 2px, transparent 2px),
+                var(--specks),
                 radial-gradient(circle at 50% 25%, var(--felt-light) 0%, var(--felt-dark) 100%);
-            background-size: 26px 26px, 100% 100%;
+            background-size: 300px 300px, 100% 100%;
             color: #ffffff;
         }
 
@@ -299,9 +305,9 @@
             padding-right: max(16px, env(safe-area-inset-right));
             background-color: var(--felt-dark);
             background-image:
-                radial-gradient(rgba(255, 255, 255, 0.08) 2px, transparent 2px),
+                var(--specks),
                 radial-gradient(circle at 50% 25%, var(--felt-light) 0%, var(--felt-dark) 100%);
-            background-size: 26px 26px, 100% 100%;
+            background-size: 300px 300px, 100% 100%;
             transition: none;
         }
 
@@ -842,6 +848,17 @@
         #menu-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); background: #111; border-top: 4px solid #111; gap: 4px; align-items: end; }
         #menu-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; height: calc(72px + env(safe-area-inset-bottom)); padding: 0 0 env(safe-area-inset-bottom); border: 0; background: #e5e7eb; color: #111; font: 700 0.8rem 'Fredoka', sans-serif; cursor: pointer; touch-action: manipulation; }
         #menu-nav button svg { width: 30px; height: 30px; }
+
+        /* HOME SCENES: phones held upright only */
+        #home-scene { display: none; position: fixed; left: 0; right: 0; z-index: 0; pointer-events: none; }
+        #home-scene svg { display: block; width: 100%; height: 100%; }
+        #view-shaders #scene-grid .shader-swatch { width: 100%; height: auto; aspect-ratio: 3 / 2; border: 0; border-radius: 8px; overflow: hidden; }
+        #scene-grid svg { display: block; width: 100%; height: 100%; }
+        #view-shaders #scene-grid .shader-swatch { position: relative; }
+        #scene-grid .is-locked svg { filter: grayscale(1) brightness(0.55); }
+        #scene-grid .scene-lock, #scene-grid .scene-none { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+        #scene-grid .scene-lock svg { width: 28px; height: 28px; filter: none; }
+        #scene-grid .scene-none { background: #e5e7eb; color: #6b7280; font-size: 2rem; }
         #menu-nav button.is-active { background: #facc15; height: calc(84px + env(safe-area-inset-bottom)); border: 4px solid #111; border-bottom: 0; border-radius: 16px 16px 0 0; font-size: 0.95rem; }
         #btn-shaders-done, #btn-open-shaders { display: none !important; }
         #btn-shaders-back { visibility: hidden; }
@@ -878,7 +895,18 @@ body.real-deck .playing-card.has-art.is-covered .header-rank.is-ten{font-size:ca
 body.real-deck .playing-card.has-art.is-covered .header-suit{width:calc(var(--card-w) * 0.23);height:calc(var(--card-w) * 0.23)}
 body.real-deck .playing-card.has-art.is-covered .card-face{background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.45)}
 body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 2px #facc15;pointer-events:none}
+.page-dots{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:2px 0 5px}
+.page-dots i{width:16px;height:16px;box-sizing:border-box;background:#fff;border:3px solid #111;border-radius:99px;box-shadow:0 3px 0 rgba(0,0,0,.36);transition:width .2s cubic-bezier(.34,1.56,.64,1),background-color .2s}
+.page-dots i.is-current{width:36px;background:#facc15}
+.page-dots{flex-wrap:nowrap;align-items:center;column-gap:0;min-height:24px}
+.page-dots i{flex:none;margin:0 4px;transition:width .25s ease,height .25s ease,margin .25s ease,opacity .2s ease,border-width .25s ease,background-color .2s}
+.page-dots i.is-small{width:12px;height:12px}
+.page-dots i.is-tiny{width:8px;height:8px;border-width:2px}
+.page-dots i.is-out{width:0;height:0;margin:0;border-width:0;opacity:0}
+@media (prefers-reduced-motion:reduce){.page-dots i{transition:none}}
 </style>
+<style>/* Tailwind CSS, built into the file. Rebuild it if you add new Tailwind class names */
+*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:ui-sans-serif,system-ui,sans-serif,Apple Color Emoji,Segoe UI Emoji,Segoe UI Symbol,Noto Color Emoji;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,Liberation Mono,Courier New,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.container{width:100%}@media (min-width:640px){.container{max-width:640px}}@media (min-width:768px){.container{max-width:768px}}@media (min-width:1024px){.container{max-width:1024px}}@media (min-width:1280px){.container{max-width:1280px}}@media (min-width:1536px){.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.z-\[2700\]{z-index:2700}.z-\[3000\]{z-index:3000}.z-\[3100\]{z-index:3100}.mx-auto{margin-right:auto}.ml-auto,.mx-auto{margin-left:auto}.mt-1{margin-top:.25rem}.mt-1\.5{margin-top:.375rem}.mt-2{margin-top:.5rem}.block{display:block}.inline{display:inline}.flex{display:flex}.table{display:table}.grid{display:grid}.hidden{display:none}.h-16{height:4rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-full{height:100%}.min-h-\[46px\]{min-height:46px}.min-h-\[48px\]{min-height:48px}.min-h-\[50px\]{min-height:50px}.min-h-\[52px\]{min-height:52px}.min-h-\[54px\]{min-height:54px}.min-h-\[56px\]{min-height:56px}.min-h-\[62px\]{min-height:62px}.w-16{width:4rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-\[76px\]{width:76px}.w-full{width:100%}.max-w-\[440px\]{max-width:440px}.max-w-\[600px\]{max-width:600px}.max-w-\[960px\]{max-width:960px}.max-w-sm{max-width:24rem}.flex-1{flex:1 1 0%}.flex-\[2\]{flex:2}.flex-shrink{flex-shrink:1}.flex-shrink-0{flex-shrink:0}.shrink{flex-shrink:1}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;-moz-user-select:none;user-select:none}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-4{border-width:4px}.border-\[\#111\]{--tw-border-opacity:1;border-color:rgb(17 17 17/var(--tw-border-opacity,1))}.bg-amber-200{--tw-bg-opacity:1;background-color:rgb(253 230 138/var(--tw-bg-opacity,1))}.bg-black\/50{background-color:rgba(0,0,0,.5)}.bg-neutral-100{--tw-bg-opacity:1;background-color:rgb(245 245 245/var(--tw-bg-opacity,1))}.bg-yellow-300{--tw-bg-opacity:1;background-color:rgb(253 224 71/var(--tw-bg-opacity,1))}.p-3{padding:.75rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-3\.5{padding-left:.875rem;padding-right:.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.pb-6{padding-bottom:1.5rem}.pt-1{padding-top:.25rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-5xl{font-size:3rem;line-height:1}.text-\[11px\]{font-size:11px}.text-\[28px\]{font-size:28px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.leading-none{line-height:1}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15/var(--tw-text-opacity,1))}.text-emerald-100{--tw-text-opacity:1;color:rgb(209 250 229/var(--tw-text-opacity,1))}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208/var(--tw-text-opacity,1))}.text-neutral-500{--tw-text-opacity:1;color:rgb(115 115 115/var(--tw-text-opacity,1))}.text-neutral-600{--tw-text-opacity:1;color:rgb(82 82 82/var(--tw-text-opacity,1))}.text-sky-200{--tw-text-opacity:1;color:rgb(186 230 253/var(--tw-text-opacity,1))}.text-yellow-300{--tw-text-opacity:1;color:rgb(253 224 71/var(--tw-text-opacity,1))}.opacity-0{opacity:0}.opacity-30{opacity:.3}.opacity-45{opacity:.45}.opacity-60{opacity:.6}.shadow{--tw-shadow:0 1px 3px 0 rgba(0,0,0,.1),0 1px 2px -1px rgba(0,0,0,.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color),0 1px 2px -1px var(--tw-shadow-color)}.shadow,.shadow-\[0_4px_0_\#111\]{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-\[0_4px_0_\#111\]{--tw-shadow:0 4px 0 #111;--tw-shadow-colored:0 4px 0 var(--tw-shadow-color)}.outline{outline-style:solid}.ring{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(3px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.blur{--tw-blur:blur(8px)}.blur,.drop-shadow-\[0_3px_0_rgba\(17\2c 17\2c 17\2c 0\.85\)\]{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow-\[0_3px_0_rgba\(17\2c 17\2c 17\2c 0\.85\)\]{--tw-drop-shadow:drop-shadow(0 3px 0 hsla(0,0%,7%,.85))}.drop-shadow-\[0_4px_0_rgba\(17\2c 17\2c 17\2c 0\.85\)\]{--tw-drop-shadow:drop-shadow(0 4px 0 hsla(0,0%,7%,.85))}.drop-shadow-\[0_4px_0_rgba\(17\2c 17\2c 17\2c 0\.85\)\],.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur-\[2px\]{--tw-backdrop-blur:blur(2px)}.backdrop-blur-\[2px\],.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.ease-out{transition-timing-function:cubic-bezier(0,0,.2,1)}@media (min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:gap-2{gap:.5rem}.sm\:gap-3{gap:.75rem}.sm\:p-8{padding:2rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:.875rem;line-height:1.25rem}.sm\:text-xl{font-size:1.25rem;line-height:1.75rem}}</style>
 </head>
 <body class="flex flex-col items-center">
 <div id="boot" role="status">
@@ -886,7 +914,7 @@ body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"
     <div class="boot-fan" aria-hidden="true"><div class="boot-card " style="--a:-16deg;--y:8px;--d:0s">A<br>&#9824;&#xFE0E;</div><div class="boot-card red" style="--a:-5deg;--y:0px;--d:0.12s">A<br>&#9829;&#xFE0E;</div><div class="boot-card " style="--a:5deg;--y:0px;--d:0.24s">A<br>&#9827;&#xFE0E;</div><div class="boot-card red" style="--a:16deg;--y:8px;--d:0.36s">A<br>&#9830;&#xFE0E;</div></div>
     <div class="boot-panel">
       <h2>Juicy Solitaire</h2>
-      <progress max="6" value="0" aria-label="Loading"></progress>
+      <progress max="5" value="0" aria-label="Loading"></progress>
       <ul></ul>
       <div id="boot-actions" hidden><button type="button" class="chunky-btn" onclick="location.reload()">Try again</button><button type="button" class="chunky-btn" onclick="document.getElementById('boot').remove()">Play anyway</button></div>
     </div>
@@ -1113,6 +1141,7 @@ body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"
                         <button type="button" role="tab" class="seg is-active" data-tab="shaders" id="lbl-tab-shaders">Shaders</button>
                         <button type="button" role="tab" class="seg" data-tab="backgrounds">Backgrounds</button>
                         <button type="button" role="tab" class="seg" data-tab="backs">Card Backs</button>
+                        <button type="button" role="tab" class="seg" data-tab="scenes" hidden>Scenes</button>
                     </div>
                     <div class="tab-panel is-active flex-col gap-3" data-panel="shaders">
                     <div class="flex flex-col gap-1 text-center">
@@ -1134,6 +1163,9 @@ body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"
                         <input id="shader-intensity" class="shader-range" type="range" min="0" max="100" value="50">
                     </div>
 
+                    </div>
+                    <div class="tab-panel flex-col" data-panel="scenes">
+                    <div id="scene-grid" class="grid grid-cols-3 gap-2"></div>
                     </div>
                     <div class="tab-panel flex-col" data-panel="backgrounds">
                     <div id="bg-grid" class="grid grid-cols-3 gap-2"></div>
@@ -1764,6 +1796,19 @@ body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"
             ['noir', 'negative', 'candy', 'champion_fx'].forEach((id, i) => { t.presetDescs[id] = x.fx[i]; t.sliderLabels[id] = t.sliderLabels.off; });
         });
 
+        // Later additions: effects, items, achievement names and leftover labels
+        Object.entries({"en": {"items": ["Neon Glow", "Blueprint", "Old Parchment", "Snowfall", "Code Rain", "Aurora", "Realistic Table", "Realistic Deck", "Realistic Light", "Horror"], "ach": [], "d": ["Glowing edges on a dark table", "White linework on drafting blue", "Aged paper and sepia ink", "Drifting flakes over the table", "Falling green code", "Shifting northern lights", "Soft, lifelike table lighting", "Eerie flicker and shadows"], "u": ["Gold Card Edges", "Music", "Music on", "Music off", "Music by {a}", "Menu", "Klondike Solitaire Board", "Game Controls", "Solitaire Menu", "Previous page", "Next page", "Preview of your table", "Reset", "Strength"]}, "es": {"items": ["Brillo neón", "Plano técnico", "Pergamino antiguo", "Nevada", "Lluvia de código", "Aurora", "Mesa realista", "Baraja realista", "Luz realista", "Terror"], "ach": ["Racha cálida", "Arrancando", "Veterano", "Mano certera", "Fijo de la mesa", "Gran maestro", "Realeza de las cartas", "Mito", "Inmortal", "Deidad del mazo", "Los mil", "Solo mirando", "Enganchado", "Ave nocturna", "Maratonista", "Pulgares de hierro", "Sin botón de apagado", "De por vida", "Parte del mobiliario", "Mil repartos", "Póker de victorias", "Siete de la suerte", "Intocable", "Tormenta perfecta", "Más allá de la suerte", "Semana laboral", "Doble dígito", "Hábito formado", "Cincuenta de oro", "Dos meses firmes", "Club del centenar", "Medio año", "Año de cartas", "Repetimos", "Ocho semanas sabias", "Héroe de medio año", "Perenne", "Despegando", "Apilando", "Pasado el ecuador", "Casi en casa", "En el marcador", "Devoranúmeros", "Cifras grandes", "Leyenda de puntos", "Calderilla", "Guardián de la cámara", "Magnate", "Nuevo estilo", "Vestuario", "Conservador", "Galería", "Acaparador", "Museo", "Sin prisas", "Paso ligero", "Paso rápido", "Manos veloces", "Raudo", "Fe ciega", "Comprometido", "Purista", "Triple velocidad", "Robo quirúrgico", "Día duro", "Instinto diario", "Valor diario", "Perfección diaria", "Carrera matinal", "Limpio y rápido", "Limpieza relámpago", "Obra maestra", "Sin mirar atrás", "Puro reflejo"], "d": ["Bordes brillantes en mesa oscura", "Trazos blancos sobre azul técnico", "Papel envejecido y tinta sepia", "Copos que caen sobre la mesa", "Código verde en cascada", "Auroras boreales en movimiento", "Iluminación suave y natural", "Parpadeos y sombras inquietantes"], "u": ["Bordes dorados", "Música", "Música activada", "Música desactivada", "Música de {a}", "Menú", "Tablero de solitario Klondike", "Controles del juego", "Menú del solitario", "Página anterior", "Página siguiente", "Vista previa de tu mesa", "Restablecer", "Intensidad"]}, "fr": {"items": ["Lueur néon", "Plan d’architecte", "Vieux parchemin", "Chute de neige", "Pluie de code", "Aurore", "Table réaliste", "Jeu réaliste", "Lumière réaliste", "Horreur"], "ach": ["Bonne passe", "C’est parti", "Aguerri", "Main sûre", "Pilier de table", "Grand maître", "Noblesse des cartes", "Mythe", "Immortel", "Divinité du paquet", "Les mille", "Simple curieux", "Accroché", "Oiseau de nuit", "Marathonien", "Pouces d’acier", "Impossible d’arrêter", "À vie", "Fait partie des meubles", "Mille donnes", "Carré", "Sept chanceux", "Intouchable", "Tempête parfaite", "Au-delà de la chance", "Semaine de travail", "Deux chiffres", "Habitude prise", "Cinquante d’or", "Deux mois solides", "Club des cent", "Six mois", "Une année de cartes", "Deuxième service", "Huit semaines de sagesse", "Héros du semestre", "Indémodable", "Décollage", "Ça s’empile", "Passé la moitié", "Presque au bout", "Au tableau", "Mangeur de chiffres", "Gros chiffres", "Légende du score", "Petite monnaie", "Gardien du coffre", "Magnat", "Nouveau look", "Garde-robe", "Conservateur", "Galerie", "Collectionneur fou", "Musée", "Sans se presser", "Bon rythme", "Pas vif", "Mains agiles", "Véloce", "Foi aveugle", "Engagé", "Puriste", "Triple vitesse", "Tirage chirurgical", "Rude journée", "Instinct du jour", "Cran du jour", "Perfection du jour", "Sprint matinal", "Net et rapide", "Éclair limpide", "Chef-d’œuvre", "Sans regarder en arrière", "Pur réflexe"], "d": ["Contours lumineux sur fond sombre", "Tracés blancs sur bleu de plan", "Papier vieilli et encre sépia", "Flocons flottant sur la table", "Code vert en cascade", "Aurores boréales mouvantes", "Éclairage doux et naturel", "Vacillements et ombres inquiétantes"], "u": ["Bords dorés", "Musique", "Musique activée", "Musique coupée", "Musique de {a}", "Menu", "Plateau du solitaire Klondike", "Commandes du jeu", "Menu du solitaire", "Page précédente", "Page suivante", "Aperçu de votre table", "Réinitialiser", "Intensité"]}, "de": {"items": ["Neonglühen", "Blaupause", "Altes Pergament", "Schneefall", "Code-Regen", "Polarlicht", "Echter Tisch", "Echtes Blatt", "Echtes Licht", "Grusel"], "ach": ["Warme Serie", "In Fahrt", "Erfahren", "Sichere Hand", "Stammspieler", "Großmeister", "Kartenadel", "Mythos", "Unsterblich", "Deckgottheit", "Die Tausend", "Nur mal schauen", "Angebissen", "Nachteule", "Marathonläufer", "Eisendaumen", "Kein Aus-Schalter", "Lebenslänglich", "Gehört zum Inventar", "Tausend Spiele", "Viererpack", "Glückliche Sieben", "Unantastbar", "Perfekter Sturm", "Jenseits des Glücks", "Arbeitswoche", "Zweistellig", "Gewohnheit", "Goldene Fünfzig", "Zwei starke Monate", "Hunderter-Club", "Halbes Jahr", "Jahr der Karten", "Nachschlag", "Acht weise Wochen", "Halbjahresheld", "Dauerbrenner", "Abgehoben", "Stapelweise", "Über die Mitte", "Fast daheim", "Auf der Anzeige", "Zahlenfresser", "Große Zahlen", "Punktelegende", "Kleingeld", "Tresorwächter", "Magnat", "Neuer Look", "Garderobe", "Kurator", "Galerie", "Sammelwut", "Museum", "Keine Eile", "Flottes Tempo", "Schneller Schritt", "Flinke Finger", "Zügig", "Blindes Vertrauen", "Entschlossen", "Purist", "Dreifach schnell", "Chirurgisches Ziehen", "Harter Arbeitstag", "Tagesinstinkt", "Tagesmut", "Tagesperfektion", "Morgensprint", "Sauber und schnell", "Blitzsauber", "Meisterwerk", "Kein Blick zurück", "Reiner Reflex"], "d": ["Leuchtende Kanten auf dunklem Tisch", "Weiße Linien auf Zeichenblau", "Gealtertes Papier und Sepiatinte", "Treibende Flocken über dem Tisch", "Fallender grüner Code", "Wandernde Nordlichter", "Sanftes, lebensechtes Licht", "Unheimliches Flackern und Schatten"], "u": ["Goldene Kartenränder", "Musik", "Musik an", "Musik aus", "Musik von {a}", "Menü", "Klondike-Solitär-Spielfeld", "Spielsteuerung", "Solitär-Menü", "Vorherige Seite", "Nächste Seite", "Vorschau deines Tisches", "Zurücksetzen", "Stärke"]}, "it": {"items": ["Bagliore neon", "Cianografia", "Vecchia pergamena", "Nevicata", "Pioggia di codice", "Aurora", "Tavolo realistico", "Mazzo realistico", "Luce realistica", "Orrore"], "ach": ["Serie calda", "Si parte", "Esperto", "Mano ferma", "Cliente fisso", "Gran maestro", "Nobiltà delle carte", "Mito", "Immortale", "Divinità del mazzo", "I mille", "Solo un’occhiata", "Preso all’amo", "Nottambulo", "Maratoneta", "Pollici d’acciaio", "Nessun interruttore", "A vita", "Parte dell’arredo", "Mille partite", "Poker di vittorie", "Sette fortunato", "Intoccabile", "Tempesta perfetta", "Oltre la fortuna", "Settimana lavorativa", "Doppia cifra", "Abitudine presa", "Cinquanta d’oro", "Due mesi di ferro", "Club dei cento", "Mezzo anno", "Un anno di carte", "Il bis", "Otto settimane sagge", "Eroe del semestre", "Sempreverde", "Decollo", "Si impila", "Oltre la metà", "Quasi a casa", "Sul tabellone", "Divoratore di numeri", "Grandi numeri", "Leggenda dei punti", "Spiccioli", "Custode del caveau", "Magnate", "Nuovo look", "Guardaroba", "Curatore", "Galleria", "Accumulatore", "Museo", "Senza fretta", "Buon passo", "Passo svelto", "Mani veloci", "Rapido", "Fede cieca", "Deciso", "Purista", "Tripla velocità", "Pesca chirurgica", "Giornata dura", "Istinto quotidiano", "Coraggio quotidiano", "Perfezione quotidiana", "Scatto mattutino", "Pulito e rapido", "Fulmine pulito", "Capolavoro", "Senza voltarsi", "Puro riflesso"], "d": ["Bordi luminosi su tavolo scuro", "Linee bianche su blu tecnico", "Carta invecchiata e inchiostro seppia", "Fiocchi che volano sul tavolo", "Codice verde a cascata", "Aurore boreali in movimento", "Luce morbida e realistica", "Sfarfallii e ombre inquietanti"], "u": ["Bordi dorati", "Musica", "Musica attivata", "Musica disattivata", "Musica di {a}", "Menu", "Tavolo del solitario Klondike", "Comandi di gioco", "Menu del solitario", "Pagina precedente", "Pagina successiva", "Anteprima del tuo tavolo", "Ripristina", "Intensità"]}, "pt": {"items": ["Brilho neon", "Planta técnica", "Pergaminho antigo", "Nevasca", "Chuva de código", "Aurora", "Mesa realista", "Baralho realista", "Luz realista", "Terror"], "ach": ["Boa fase", "Pegando o jeito", "Experiente", "Mão certeira", "Freguês da mesa", "Grão-mestre", "Realeza das cartas", "Mito", "Imortal", "Divindade do baralho", "Os mil", "Só olhando", "Fisgado", "Coruja", "Maratonista", "Polegares de ferro", "Sem botão de desligar", "Para a vida toda", "Parte da mobília", "Mil partidas", "Quadra", "Sete da sorte", "Intocável", "Tempestade perfeita", "Além da sorte", "Semana útil", "Dois dígitos", "Hábito formado", "Cinquenta de ouro", "Dois meses firmes", "Clube dos cem", "Meio ano", "Ano das cartas", "Repeteco", "Oito semanas sábias", "Herói do semestre", "Perene", "Decolando", "Empilhando", "Passou da metade", "Quase em casa", "No placar", "Devorador de números", "Números grandes", "Lenda dos pontos", "Trocados", "Guardião do cofre", "Magnata", "Visual novo", "Guarda-roupa", "Curador", "Galeria", "Acumulador", "Museu", "Sem pressa", "Ritmo bom", "Passo ligeiro", "Mãos rápidas", "Ligeiro", "Fé cega", "Comprometido", "Purista", "Triplo veloz", "Compra cirúrgica", "Dia puxado", "Instinto diário", "Ousadia diária", "Perfeição diária", "Corrida matinal", "Limpo e rápido", "Limpeza relâmpago", "Obra-prima", "Sem olhar para trás", "Puro reflexo"], "d": ["Bordas brilhantes em mesa escura", "Traços brancos sobre azul técnico", "Papel envelhecido e tinta sépia", "Flocos caindo sobre a mesa", "Código verde em cascata", "Aurora boreal em movimento", "Iluminação suave e natural", "Tremulação e sombras sinistras"], "u": ["Bordas douradas", "Música", "Música ligada", "Música desligada", "Música de {a}", "Menu", "Mesa de paciência Klondike", "Controles do jogo", "Menu da paciência", "Página anterior", "Próxima página", "Prévia da sua mesa", "Redefinir", "Intensidade"]}, "ja": {"items": ["ネオン発光", "青写真", "古い羊皮紙", "降雪", "コードの雨", "オーロラ", "リアルな卓", "リアルなデッキ", "リアルな光", "ホラー"], "ach": ["好調の兆し", "エンジン始動", "ベテラン", "鋭い手さばき", "卓の常連", "グランドマスター", "カードの王族", "神話", "不滅", "山札の神", "千の勝者", "ちょっと覗き見", "夢中", "夜ふかし", "マラソンランナー", "鉄の親指", "止まらない指", "生涯現役", "もはや備品", "千回の配り", "四連星", "ラッキーセブン", "無敵", "完璧な嵐", "運を超えて", "平日皆勤", "二桁達成", "習慣化", "黄金の50日", "堅実な2か月", "百日クラブ", "半年継続", "カードの一年", "おかわり", "八週の賢者", "半年の英雄", "不朽", "離陸", "積み上げ中", "折り返し突破", "あと少し", "スコア入り", "数字喰い", "ビッグスコア", "得点の伝説", "小銭持ち", "金庫番", "大富豪", "イメチェン", "衣装持ち", "学芸員", "ギャラリー", "収集魔", "博物館", "急がず焦らず", "軽快な足取り", "早足", "素早い手", "俊足", "盲信", "覚悟の一局", "純粋主義", "3枚速攻", "精密ドロー", "大仕事", "今日の直感", "今日の度胸", "今日の完全勝利", "朝の疾走", "きれいで速い", "稲妻の美技", "傑作", "振り返らない", "純粋な反射神経"], "d": ["暗い卓に光る輪郭", "青地に白い製図線", "古びた紙とセピアのインク", "卓に舞う雪", "流れ落ちる緑のコード", "揺らめくオーロラ", "やわらかく自然な照明", "不気味な明滅と影"], "u": ["金のカード縁", "音楽", "音楽オン", "音楽オフ", "音楽：{a}", "メニュー", "クロンダイクの盤面", "ゲーム操作", "ソリティアメニュー", "前のページ", "次のページ", "テーブルのプレビュー", "リセット", "強さ"]}, "ko": {"items": ["네온 글로우", "청사진", "오래된 양피지", "눈 내림", "코드 비", "오로라", "리얼 테이블", "리얼 덱", "리얼 조명", "공포"], "ach": ["뜨거운 흐름", "시동 걸기", "베테랑", "날카로운 손", "테이블 단골", "그랜드마스터", "카드 왕족", "신화", "불멸", "덱의 신", "천 번의 승리", "구경만 하는 중", "푹 빠짐", "올빼미", "마라토너", "강철 엄지", "전원 버튼 없음", "평생 회원", "가구의 일부", "천 번의 게임", "네 번 연속", "행운의 7", "손댈 수 없음", "퍼펙트 스톰", "운을 넘어서", "평일 개근", "두 자릿수", "습관 완성", "황금의 50일", "탄탄한 두 달", "백일 클럽", "반년", "카드의 한 해", "한 번 더", "8주의 지혜", "반년의 영웅", "사계절 내내", "이륙", "차곡차곡", "절반 통과", "거의 다 왔다", "점수판 등록", "숫자 먹보", "큰 숫자", "점수의 전설", "용돈", "금고지기", "거물", "새 단장", "옷장", "큐레이터", "갤러리", "수집광", "박물관", "서두르지 않기", "경쾌한 속도", "빠른 걸음", "재빠른 손", "쾌속", "맹목적 믿음", "굳은 결심", "순수주의자", "3장 속공", "정밀 뽑기", "고된 하루", "오늘의 직감", "오늘의 배짱", "오늘의 완벽", "아침 질주", "깔끔하고 빠르게", "번개 같은 깔끔함", "걸작", "뒤돌아보지 않기", "순수 반사신경"], "d": ["어두운 테이블의 빛나는 윤곽", "파란 도면 위의 흰 선", "빛바랜 종이와 세피아 잉크", "테이블 위로 흩날리는 눈", "쏟아지는 초록 코드", "일렁이는 오로라", "부드럽고 사실적인 조명", "으스스한 깜빡임과 그림자"], "u": ["황금 카드 테두리", "음악", "음악 켜짐", "음악 꺼짐", "음악: {a}", "메뉴", "클론다이크 게임판", "게임 조작", "솔리테어 메뉴", "이전 페이지", "다음 페이지", "테이블 미리보기", "초기화", "강도"]}, "zh": {"items": ["霓虹光晕", "蓝图", "古旧羊皮纸", "飘雪", "代码雨", "极光", "写实牌桌", "写实牌组", "写实光影", "恐怖"], "ach": ["手感火热", "渐入状态", "老手", "眼疾手快", "牌桌常客", "特级大师", "纸牌贵族", "神话", "不朽", "牌组之神", "千胜王", "随便看看", "上瘾了", "夜猫子", "马拉松选手", "钢铁拇指", "停不下手", "终身玩家", "成了家具", "千局达成", "四连胜", "幸运七", "不可触碰", "完美风暴", "超越运气", "工作周", "两位数", "习惯养成", "黄金五十天", "稳坚两月", "百日俱乐部", "半年坚持", "纸牌之年", "再来一份", "八周智者", "半年英雄", "常青树", "起飞", "层层叠起", "过半了", "快到家了", "榜上有名", "数字吞噬者", "大数字", "得分传说", "零花钱", "金库守卫", "大亨", "新造型", "衣橱", "策展人", "画廊", "囤积狂", "博物馆", "不慌不忙", "轻快步伐", "快步走", "快手", "迅捷", "盲目信任", "坚定不移", "纯粹主义", "三张速攻", "精准抽牌", "辛苦一天", "每日直觉", "每日胆量", "每日完美", "晨间冲刺", "干净利落", "闪电利落", "杰作", "绝不回头", "纯粹反射"], "d": ["暗色牌桌上的发光轮廓", "蓝底白线制图", "陈旧纸张与棕褐墨迹", "雪花飘过牌桌", "倾泻的绿色代码", "流动的北极光", "柔和逼真的光照", "诡异的闪烁与阴影"], "u": ["金色牌边", "音乐", "音乐已开启", "音乐已关闭", "音乐：{a}", "菜单", "克朗代克牌桌", "游戏控制", "接龙菜单", "上一页", "下一页", "牌桌预览", "重置", "强度"]}, "ru": {"items": ["Неоновое свечение", "Чертёж", "Старый пергамент", "Снегопад", "Дождь из кода", "Северное сияние", "Реалистичный стол", "Реалистичная колода", "Реалистичный свет", "Ужасы"], "ach": ["Тёплая серия", "Разгон", "Бывалый", "Верная рука", "Завсегдатай стола", "Гроссмейстер", "Карточная знать", "Миф", "Бессмертный", "Божество колоды", "Тысячник", "Просто заглянул", "На крючке", "Полуночник", "Марафонец", "Железные пальцы", "Без кнопки «выкл»", "Пожизненно", "Часть интерьера", "Тысяча раздач", "Каре побед", "Счастливая семёрка", "Неприкасаемый", "Идеальный шторм", "За гранью удачи", "Рабочая неделя", "Двузначное число", "Привычка", "Золотые пятьдесят", "Два крепких месяца", "Клуб ста", "Полгода", "Год карт", "Добавка", "Восемь мудрых недель", "Герой полугодия", "Вечнозелёный", "Взлёт", "Стопка растёт", "Экватор пройден", "Почти дома", "На табло", "Пожиратель цифр", "Большие числа", "Легенда очков", "Мелочь", "Хранитель сейфа", "Магнат", "Новый образ", "Гардероб", "Куратор", "Галерея", "Барахольщик", "Музей", "Без спешки", "Бодрый темп", "Быстрый шаг", "Ловкие руки", "Стремительный", "Слепая вера", "Без отступления", "Пурист", "Тройная скорость", "Хирургический добор", "Трудный день", "Чутьё дня", "Дерзость дня", "Идеальный день", "Утренний рывок", "Чисто и быстро", "Чистая молния", "Шедевр", "Не оглядываясь", "Чистый рефлекс"], "d": ["Светящиеся контуры на тёмном столе", "Белые линии на синем чертеже", "Старая бумага и сепия", "Снежинки над столом", "Падающий зелёный код", "Переливы северного сияния", "Мягкий естественный свет", "Жуткое мерцание и тени"], "u": ["Золотая кайма карт", "Музыка", "Музыка включена", "Музыка выключена", "Музыка: {a}", "Меню", "Поле пасьянса «Косынка»", "Управление игрой", "Меню пасьянса", "Предыдущая страница", "Следующая страница", "Предпросмотр стола", "Сброс", "Сила"]}}).forEach(([code, x]) => {
+            const t = I18N[code];
+            t.items.push(...x.items); t.ach.push(...x.ach);
+            ['neon', 'blueprint', 'parchment', 'snow', 'matrix', 'aurora', 'realistic', 'horror'].forEach((id, i) => {
+                t.presetDescs[id] = x.d[i];
+                t.sliderLabels[id] = t.sliderLabels.off;
+            });
+            t.presetNames.horror = x.items[9]; t.presetNames.realistic = x.items[8];
+            'goldEdges music musicOn musicOff musicBy menuAria board controls solMenu prev next preview reset strength'.split(' ').forEach((k, i) => t[k] = x.u[i]);
+        });
+
+
         /* =========================================================================
            STATISTICS
            ========================================================================= */
@@ -1925,7 +1970,8 @@ body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"
         const hasEverything = () => Object.keys(UNLOCKS).every(k => k.startsWith('champion') || unlocked.includes(k));
 
         const itemName = id => tr().items[Object.keys(UNLOCKS).indexOf(id)] || UNLOCKS[id]?.name || '';
-        const achName = id => tr().ach[ACHIEVEMENTS.findIndex(a => a[0] === id)];
+        // Names without a translation fall back to English
+        const achName = id => { const i = ACHIEVEMENTS.findIndex(a => a[0] === id); return tr().ach[i] || ACHIEVEMENTS[i][1]; };
         const ruleText = rule => tr().rules[rule.id];
         // UNLOCKS hints stay in English (prices are read from them); this is what gets shown
         const isShopItem = id => Boolean(UNLOCKS[id]) && UNLOCKS[id].hint.startsWith('Play');
@@ -1940,6 +1986,8 @@ body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"
             const fixed = { ten: how.cards(10), first: how.win(), nohint: how.nohint(), noundo: how.noundo(), fast: how.under(3), quick: how.under(5), blitz: how.under(2),
                 three: how.draw3(), daily: how.daily(), week: how.days(7), slow: how.slow(), lean: how.lean(), pure: how.pure(), help: how.help() };
             if (fixed[id]) return fixed[id];
+            const custom = ACHIEVEMENTS.find(a => a[0] === id)[5];
+            if (custom) return custom(how);
             const kind = id.replace(/\d+/, '');
             return how[{ won: 'won', played: 'played', row: 'row', day: 'days', pile: 'cards', score: 'score', coin: 'hold', own: 'own', week: 'weekly' }[kind]](n);
         };
@@ -2015,7 +2063,7 @@ body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"
             const goldBtn = document.getElementById('btn-gold-edges');
             if (goldBtn) {
                 goldBtn.style.display = unlocked.includes('champion_back') ? '' : 'none';
-                goldBtn.textContent = `Gold Card Edges: ${goldEdges ? 'ON' : 'OFF'}`;
+                goldBtn.textContent = `${tr().goldEdges}: ${goldEdges ? tr().on : tr().off}`;
             }
         }
 
@@ -2041,7 +2089,7 @@ body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"
                 btn.className = 'shader-option' + (id === background ? ' is-selected' : '');
                 btn.style.opacity = locked ? '0.55' : '';
                 btn.innerHTML = `<span class="shader-swatch" style="background:${id === 'bg_realistic' ? `url('${RealArt.TABLE}') center/cover, ${dark}` : `radial-gradient(circle at 50% 25%, ${light}, ${dark})`}"></span>
-                    <span>${id === 'bg_realistic' ? 'Realistic' : itemName(id) || tr().classicFelt}</span>
+                    <span>${id === 'bg_realistic' ? tr().presetNames.realistic : itemName(id) || tr().classicFelt}</span>
                     ${locked ? `<span style="font-size:0.75rem">${isShopItem(id) ? '' : '🏆 '}${hintText(id)}</span>` : ''}`;
                 btn.addEventListener('click', () => {
                     SoundFX.pickup();
@@ -2062,7 +2110,7 @@ body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"
                 btn.className = 'shader-option' + (id === cardBack ? ' is-selected' : '');
                 btn.style.opacity = locked ? '0.55' : '';
                 btn.innerHTML = `<span class="shader-swatch" style="${id === 'back_realistic' ? `background:url('${RealArt.BACK}') center/cover;` : ''}${id === 'back_realistic' ? '' : `background:repeating-linear-gradient(${{ stripes: '0deg', bars: '90deg' }[b.pattern] || '45deg'}, ${b.inner} 0 7px, ${b.gem} 7px 10px);`}border-color:${b.outer}"></span>
-                    <span>${id === 'back_realistic' ? 'Realistic' : itemName(id) || tr().classic}</span>
+                    <span>${id === 'back_realistic' ? tr().presetNames.realistic : itemName(id) || tr().classic}</span>
                     ${locked ? `<span style="font-size:0.75rem">${isShopItem(id) ? '' : '🏆 '}${hintText(id)}</span>` : ''}`;
                 btn.addEventListener('click', () => {
                     SoundFX.pickup();
@@ -2138,7 +2186,81 @@ body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"
             ['help', 'Friendly Help', 'Win after using all 5 hints', 40, () => state.hasWon && state.hintsUsed >= MAX_HINTS],
             ['week1', 'Challenger', 'Beat a weekly challenge', 100, () => meta.weeklies >= 1],
             ['week4', 'Monthly Master', 'Beat 4 weekly challenges', 300, () => meta.weeklies >= 4],
-            ['week12', 'Season Champion', 'Beat 12 weekly challenges', 800, () => meta.weeklies >= 12]
+            ['week12', 'Season Champion', 'Beat 12 weekly challenges', 800, () => meta.weeklies >= 12],
+            ['won2', 'Warm Streak', '', 30, () => stats.won >= 2],
+            ['won3', 'Getting Started', '', 40, () => stats.won >= 3],
+            ['won15', 'Seasoned', '', 150, () => stats.won >= 15],
+            ['won20', 'Sharp Hand', '', 200, () => stats.won >= 20],
+            ['won35', 'Table Regular', '', 300, () => stats.won >= 35],
+            ['won75', 'Grandmaster', '', 600, () => stats.won >= 75],
+            ['won150', 'Card Royalty', '', 1000, () => stats.won >= 150],
+            ['won200', 'Myth', '', 1200, () => stats.won >= 200],
+            ['won300', 'Immortal', '', 1500, () => stats.won >= 300],
+            ['won500', 'Deck Deity', '', 2500, () => stats.won >= 500],
+            ['won1000', 'The One Thousand', '', 5000, () => stats.won >= 1000],
+            ['played5', 'Just Browsing', '', 20, () => stats.played >= 5],
+            ['played75', 'Hooked', '', 200, () => stats.played >= 75],
+            ['played150', 'Night Owl', '', 350, () => stats.played >= 150],
+            ['played200', 'Marathoner', '', 450, () => stats.played >= 200],
+            ['played250', 'Iron Thumbs', '', 550, () => stats.played >= 250],
+            ['played300', 'No Off Switch', '', 650, () => stats.played >= 300],
+            ['played500', 'Lifer', '', 1000, () => stats.played >= 500],
+            ['played750', 'Part of the Furniture', '', 1500, () => stats.played >= 750],
+            ['played1000', 'Thousand Deals', '', 2000, () => stats.played >= 1000],
+            ['row4', 'Four Square', '', 150, () => stats.bestStreak >= 4],
+            ['row7', 'Lucky Seven', '', 300, () => stats.bestStreak >= 7],
+            ['row15', 'Untouchable', '', 800, () => stats.bestStreak >= 15],
+            ['row20', 'Perfect Storm', '', 1200, () => stats.bestStreak >= 20],
+            ['row25', 'Beyond Luck', '', 2000, () => stats.bestStreak >= 25],
+            ['day5', 'Work Week', '', 120, () => meta.dailyStreak >= 5],
+            ['day10', 'Double Digits', '', 250, () => meta.dailyStreak >= 10],
+            ['day21', 'Habit Formed', '', 600, () => meta.dailyStreak >= 21],
+            ['day50', 'Golden Fifty', '', 1200, () => meta.dailyStreak >= 50],
+            ['day60', 'Two Months Strong', '', 1400, () => meta.dailyStreak >= 60],
+            ['day100', 'Century Club', '', 2500, () => meta.dailyStreak >= 100],
+            ['day180', 'Half a Year', '', 4000, () => meta.dailyStreak >= 180],
+            ['day365', 'Year of Cards', '', 10000, () => meta.dailyStreak >= 365],
+            ['week2', 'Second Helping', '', 150, () => meta.weeklies >= 2],
+            ['week8', 'Eight Weeks Wise', '', 500, () => meta.weeklies >= 8],
+            ['week26', 'Half-Year Hero', '', 1500, () => meta.weeklies >= 26],
+            ['week52', 'Perennial', '', 4000, () => meta.weeklies >= 52],
+            ['pile5', 'Off the Ground', '', 10, () => foundationCount() >= 5],
+            ['pile20', 'Stacking Up', '', 30, () => foundationCount() >= 20],
+            ['pile32', 'Past the Middle', '', 50, () => foundationCount() >= 32],
+            ['pile46', 'Almost Home', '', 80, () => foundationCount() >= 46],
+            ['score100', 'On the Board', '', 15, () => state.score >= 100],
+            ['score300', 'Number Cruncher', '', 45, () => state.score >= 300],
+            ['score500', 'Big Numbers', '', 80, () => state.score >= 500],
+            ['score700', 'Score Legend', '', 200, () => state.score >= 700],
+            ['coin250', 'Pocket Change', '', 30, () => meta.coins >= 250],
+            ['coin2500', 'Vault Keeper', '', 200, () => meta.coins >= 2500],
+            ['coin5000', 'Tycoon', '', 400, () => meta.coins >= 5000],
+            ['own1', 'New Look', '', 20, () => unlocked.length >= 1],
+            ['own5', 'Wardrobe', '', 30, () => unlocked.length >= 5],
+            ['own20', 'Curator', '', 100, () => unlocked.length >= 20],
+            ['own40', 'Gallery', '', 250, () => unlocked.length >= 40],
+            ['own50', 'Hoarder', '', 350, () => unlocked.length >= 50],
+            ['own70', 'Museum', '', 700, () => unlocked.length >= 70],
+            ['under10', 'No Rush', '', 60, () => state.hasWon && state.seconds < 600, h => h.under(10)],
+            ['under8', 'Brisk Pace', '', 70, () => state.hasWon && state.seconds < 480, h => h.under(8)],
+            ['under7', 'Quick Step', '', 80, () => state.hasWon && state.seconds < 420, h => h.under(7)],
+            ['under6', 'Fast Hands', '', 90, () => state.hasWon && state.seconds < 360, h => h.under(6)],
+            ['under4', 'Swift', '', 120, () => state.hasWon && state.seconds < 240, h => h.under(4)],
+            ['x_draw3_nohint', 'Blind Faith', '', 200, () => state.hasWon && (state.minDraw || state.drawCount) === 3 && !state.hintsUsed, h => `${h.draw3()} + ${h.nohint()}`],
+            ['x_draw3_noundo', 'Committed', '', 250, () => state.hasWon && (state.minDraw || state.drawCount) === 3 && !state.undos, h => `${h.draw3()} + ${h.noundo()}`],
+            ['x_draw3_pure', 'Purist', '', 400, () => state.hasWon && (state.minDraw || state.drawCount) === 3 && !state.hintsUsed && !state.undos, h => `${h.draw3()} + ${h.pure()}`],
+            ['x_draw3_u5', 'Triple Time', '', 350, () => state.hasWon && (state.minDraw || state.drawCount) === 3 && state.seconds < 300, h => `${h.draw3()} + ${h.under(5)}`],
+            ['x_draw3_lean', 'Surgical Draw', '', 350, () => state.hasWon && (state.minDraw || state.drawCount) === 3 && state.moves <= 120, h => `${h.draw3()} + ${h.lean()}`],
+            ['x_draw3_daily', 'Hard Day’s Work', '', 200, () => state.hasWon && (state.minDraw || state.drawCount) === 3 && Boolean(state.daily), h => `${h.draw3()} + ${h.daily()}`],
+            ['x_daily_nohint', 'Daily Instinct', '', 120, () => state.hasWon && Boolean(state.daily) && !state.hintsUsed, h => `${h.daily()} + ${h.nohint()}`],
+            ['x_daily_noundo', 'Daily Nerve', '', 150, () => state.hasWon && Boolean(state.daily) && !state.undos, h => `${h.daily()} + ${h.noundo()}`],
+            ['x_daily_pure', 'Daily Perfection', '', 250, () => state.hasWon && Boolean(state.daily) && !state.hintsUsed && !state.undos, h => `${h.daily()} + ${h.pure()}`],
+            ['x_daily_u3', 'Morning Dash', '', 250, () => state.hasWon && Boolean(state.daily) && state.seconds < 180, h => `${h.daily()} + ${h.under(3)}`],
+            ['x_pure_u5', 'Clean and Quick', '', 300, () => state.hasWon && !state.hintsUsed && !state.undos && state.seconds < 300, h => `${h.pure()} + ${h.under(5)}`],
+            ['x_pure_u3', 'Lightning Clean', '', 450, () => state.hasWon && !state.hintsUsed && !state.undos && state.seconds < 180, h => `${h.pure()} + ${h.under(3)}`],
+            ['x_pure_lean', 'Masterpiece', '', 400, () => state.hasWon && !state.hintsUsed && !state.undos && state.moves <= 120, h => `${h.pure()} + ${h.lean()}`],
+            ['x_noundo_u3', 'No Looking Back', '', 300, () => state.hasWon && !state.undos && state.seconds < 180, h => `${h.noundo()} + ${h.under(3)}`],
+            ['x_nohint_u2', 'Pure Reflex', '', 400, () => state.hasWon && !state.hintsUsed && state.seconds < 120, h => `${h.nohint()} + ${h.under(2)}`]
         ];
 
         const shortList = names => names.length > 3 ? `${names.slice(0, 3).join(', ')} +${names.length - 3}` : names.join(', ');
@@ -2644,8 +2766,10 @@ body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"
             const RELEASE_DROP = 5; // semitones below the press
             let held = null, muteClick = false;
             const sameSound = () => play('card_pickup') || synth.pickup();
+            // Only buttons that visibly push down (their :active styles) get the two sounds
+            const PUSHY = '.chunky-btn, .menu-row-btn, .menu-tile, .shader-option, .lang-option';
             const press = target => {
-                const button = target.closest?.('button');
+                const found = target.closest?.('button'), button = found?.matches(PUSHY) ? found : null;
                 if (!button || button.disabled || held !== null) return;
                 SoundFX.randomPitch(EFFECT_RANGE);
                 held = SoundFX.getPitch();
@@ -2666,7 +2790,7 @@ body.real-deck.champion .playing-card:is(.is-facedown,.has-art)::after{content:"
             document.addEventListener('keyup', e => { if (isKey(e)) release(); }, true);
             // Buttons used to play the pickup sound on click too, so skip that one
             document.addEventListener('click', e => {
-                if (!e.target.closest?.('button')) return;
+                if (!e.target.closest?.('button')?.matches(PUSHY)) return;
                 muteClick = true;
                 setTimeout(() => { muteClick = false; });
             }, true);
@@ -3452,10 +3576,7 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
                     feltBgCtx.drawImage(table, (w - tw) / 2, (h - th) / 2, tw, th);
                     return;
                 }
-                feltBgCtx.fillStyle = 'rgba(255, 255, 255, 0.08)';
-                for (let y = 13; y < h; y += 26) {
-                    for (let x = 13; x < w; x += 26) { feltBgCtx.beginPath(); feltBgCtx.arc(x, y, 2, 0, Math.PI * 2); feltBgCtx.fill(); }
-                }
+                drawSpecks(feltBgCtx, w, h);
             }
 
             function ensureSpriteCacheCurrent() {
@@ -3848,7 +3969,7 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
                 const t = tr();
                 const name = (t.presetNames && t.presetNames[activeId]) || itemName(activeId) || activeId;
                 const desc = (t.presetDescs && t.presetDescs[activeId]) || '';
-                const sLabel = (t.sliderLabels && t.sliderLabels[activeId]) || 'Strength';
+                const sLabel = (t.sliderLabels && t.sliderLabels[activeId]) || t.strength;
 
                 if (shaderActiveDesc) shaderActiveDesc.textContent = desc;
                 if (shaderSliderLabel) shaderSliderLabel.textContent = sLabel;
@@ -4055,6 +4176,14 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
             const nav = { shaders: COLLECTION_NAMES[state.language], home: t.play, awards: t.navTrophies, settings: t.navSettings };
             Object.entries(nav).forEach(([tab, text]) => { const el = document.querySelector(`#menu-nav [data-tab="${tab}"] > span`); if (el) el.textContent = text; });
 
+            setText('lbl-shaders-reset', t.reset);
+            const aria = (sel, text) => document.querySelectorAll(sel).forEach(el => el.setAttribute('aria-label', text));
+            aria('#btn-menu', t.menuAria); aria('#game-board', t.board); aria('#bottom-dock', t.controls); aria('#menu-screen', t.solMenu);
+            aria('[aria-label][data-pg="prev"]', t.prev); aria('[aria-label][data-pg="next"]', t.next); aria('#collection-preview', t.preview);
+            setText('shader-eco-notice', t.ecoNotice);
+            renderUnlocks();
+            window.refreshMusicLabels?.();
+            window.renderScenes?.();
             ShaderPipeline.updateMenuUI();
             updateLanguageGridSelection();
             updateMenuProgressSummary();
@@ -5687,8 +5816,8 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
             const tabs = [
                 ['shaders', 'Collection', svg('<rect x="3" y="6" width="11" height="15" rx="2" transform="rotate(-10 8 13)"/><rect x="10" y="4" width="11" height="15" rx="2" fill="#60a5fa"/>')],
                 ['home', 'Play', svg('<path d="M6 3l15 9-15 9z" fill="#4ade80"/>')],
-                ['awards', 'Trophies', '🏆'],
-                ['settings', 'Settings', svg('<path d="M10 2h4l1 3 3-1 3 4-2 3 2 3-3 5-3-1-1 4h-4l-1-4-3 1-3-5 2-3-2-3 3-4 3 1z"/><circle cx="12" cy="12" r="3" fill="#facc15"/>')]
+                ['awards', 'Trophies', svg('<path d="M7 5H3c0 4 2 6 5 6M17 5h4c0 4-2 6-5 6" fill="none"/><path d="M7 3h10v6a5 5 0 0 1-10 0zM10 14h4v4h3v3H7v-3h3z" fill="#facc15"/>')],
+                ['settings', 'Settings', svg('<path d="M9.98 4.47L10.34 1.53L13.66 1.53L14.02 4.47L15.90 5.25L18.23 3.42L20.58 5.77L18.75 8.10L19.53 9.98L22.47 10.34L22.47 13.66L19.53 14.02L18.75 15.90L20.58 18.23L18.23 20.58L15.90 18.75L14.02 19.53L13.66 22.47L10.34 22.47L9.98 19.53L8.10 18.75L5.77 20.58L3.42 18.23L5.25 15.90L4.47 14.02L1.53 13.66L1.53 10.34L4.47 9.98L5.25 8.10L3.42 5.77L5.77 3.42L8.10 5.25z"/><circle cx="12" cy="12" r="3.4" fill="#facc15"/>')]
             ];
             nav.innerHTML = tabs.map(([id, label, icon]) => `<button type="button" data-tab="${id}">${icon}<span>${label}</span></button>`).join('');
             menuScreen.append($('coin-count'), nav); // coins float above the Collection tab
@@ -5696,10 +5825,81 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
                 const btn = e.target.closest('button');
                 if (!btn || btn.dataset.tab === state.menuView) return;
                 showMenuView(btn.dataset.tab);
-                SoundFX.unlock(); // the press and release sounds are added for every button
+                setTimeout(() => { SoundFX.unlock(); SoundFX.pickup(); }, 0);
             };
             nav.addEventListener('pointerdown', go);
             nav.addEventListener('click', e => { if (e.detail === 0) go(e); }); // keyboard
+        })();
+
+        /* HOME SCENES: art along the bottom of the Play page, picked to suit the table */
+        const HomeScene = (() => {
+            const ART = {"waves": "<defs><linearGradient id=\"sw1\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#4ade80\"/><stop offset=\"1\" stop-color=\"#166534\"/></linearGradient><linearGradient id=\"sw2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#3ba85d\"/><stop offset=\"1\" stop-color=\"#184927\"/></linearGradient><linearGradient id=\"sw3\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#22c55e\"/><stop offset=\"1\" stop-color=\"#14532d\"/></linearGradient></defs><g transform=\"translate(48 104) rotate(-14) scale(1.25)\"><path d=\"M0 -21C4 -14 21 -3 21 7C21 14 15 19 9 19C5 19 2 17 1 15L7 24H-7L-1 15C-2 17 -5 19 -9 19C-15 19 -21 14 -21 7C-21 -3 -4 -14 0 -21Z\" fill=\"#1e293b\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><g transform=\"translate(118 70) rotate(12) scale(1.3)\"><path d=\"M0 20C-4 17 -20 7 -20 -7C-20 -15 -14 -19 -8 -19C-4 -19 -1 -16 0 -13C1 -16 4 -19 8 -19C14 -19 20 -15 20 -7C20 7 4 17 0 20Z\" fill=\"#EE2424\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><g transform=\"translate(198 48) rotate(-6) scale(1.3)\"><path d=\"M0 -23L19 0L0 23L-19 0Z\" fill=\"#facc15\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><g transform=\"translate(276 76) rotate(10) scale(1.25)\"><g fill=\"#1e293b\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"><path d=\"M-4 6H4L8 23H-8Z\"/><circle cy=\"-10\" r=\"10\"/><circle cx=\"-11\" cy=\"5\" r=\"10\"/><circle cx=\"11\" cy=\"5\" r=\"10\"/></g></g><g transform=\"translate(344 108) rotate(-12) scale(1.25)\"><path d=\"M0 20C-4 17 -20 7 -20 -7C-20 -15 -14 -19 -8 -19C-4 -19 -1 -16 0 -13C1 -16 4 -19 8 -19C14 -19 20 -15 20 -7C20 7 4 17 0 20Z\" fill=\"#EE2424\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><path d=\"M-270 138Q-200 112 -140 148T-10 152Q70 112 130 148T260 148T400 138T530 148T660 148V270H-270Z\" fill=\"url(#sw1)\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"98\" cy=\"140\" r=\"13\" fill=\"#facc15\" stroke=\"#111\" stroke-width=\"3\"/><g transform=\"translate(196 118) rotate(0) scale(1)\"><path d=\"M0 -15L4 -4L15 0L4 4L0 15L-4 4L-15 0L-4 -4Z\" fill=\"#fde047\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><circle cx=\"268\" cy=\"142\" r=\"11\" fill=\"#fde047\" stroke=\"#111\" stroke-width=\"3\"/><g transform=\"translate(330 152) rotate(0) scale(0.8)\"><path d=\"M0 -15L4 -4L15 0L4 4L0 15L-4 4L-15 0L-4 -4Z\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><path d=\"M-310 190Q-260 150 -210 190T-110 190T-10 190Q50 150 100 190T200 190T300 190T400 188T500 190T600 190T700 190V270H-310Z\" fill=\"url(#sw2)\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M-270 222Q-205 190 -140 225T-10 225Q70 190 140 225T270 225T400 222T530 225T660 225V270H-270Z\" fill=\"url(#sw3)\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/>", "casino": "<defs><linearGradient id=\"sr\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#a8483a\"/><stop offset=\"1\" stop-color=\"#3d120d\"/></linearGradient></defs><path d=\"M28 166v11a24 8 0 0 0 48 0v-11Z\" fill=\"#dc2626\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"M28 155v11a24 8 0 0 0 48 0v-11Z\" fill=\"#ef4444\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"M28 144v11a24 8 0 0 0 48 0v-11Z\" fill=\"#dc2626\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"M28 133v11a24 8 0 0 0 48 0v-11Z\" fill=\"#ef4444\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"M28 122v11a24 8 0 0 0 48 0v-11Z\" fill=\"#dc2626\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"M28 111v11a24 8 0 0 0 48 0v-11Z\" fill=\"#ef4444\" stroke=\"#111\" stroke-width=\"3\"/><ellipse cx=\"52\" cy=\"111\" rx=\"24\" ry=\"8\" fill=\"#ef4444\" stroke=\"#111\" stroke-width=\"3\"/><ellipse cx=\"52\" cy=\"111\" rx=\"14\" ry=\"4.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\" stroke-dasharray=\"7 5\"/><path d=\"M74 178v11a24 8 0 0 0 48 0v-11Z\" fill=\"#ca8a04\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"M74 167v11a24 8 0 0 0 48 0v-11Z\" fill=\"#facc15\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"M74 156v11a24 8 0 0 0 48 0v-11Z\" fill=\"#ca8a04\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"M74 145v11a24 8 0 0 0 48 0v-11Z\" fill=\"#facc15\" stroke=\"#111\" stroke-width=\"3\"/><ellipse cx=\"98\" cy=\"145\" rx=\"24\" ry=\"8\" fill=\"#facc15\" stroke=\"#111\" stroke-width=\"3\"/><ellipse cx=\"98\" cy=\"145\" rx=\"14\" ry=\"4.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\" stroke-dasharray=\"7 5\"/><g transform=\"translate(268 132) rotate(-18) scale(1)\"><rect x=\"-32\" y=\"-48\" width=\"64\" height=\"96\" rx=\"9\" fill=\"#2563eb\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"-23\" y=\"-39\" width=\"46\" height=\"78\" rx=\"5\" fill=\"#1d4ed8\" stroke=\"#fff\" stroke-width=\"3\"/></g><g transform=\"translate(292 126) rotate(-3) scale(1)\"><rect x=\"-32\" y=\"-48\" width=\"64\" height=\"96\" rx=\"9\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><text x=\"-22\" y=\"-21\" font-family=\"Fredoka, system-ui\" font-weight=\"700\" font-size=\"24\" fill=\"#111\">A</text><path d=\"M0 -21C4 -14 21 -3 21 7C21 14 15 19 9 19C5 19 2 17 1 15L7 24H-7L-1 15C-2 17 -5 19 -9 19C-15 19 -21 14 -21 7C-21 -3 -4 -14 0 -21Z\" transform=\"translate(2 8)\" fill=\"#111\"/></g><g transform=\"translate(330 138) rotate(14) scale(1)\"><rect x=\"-32\" y=\"-48\" width=\"64\" height=\"96\" rx=\"9\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><text x=\"-22\" y=\"-21\" font-family=\"Fredoka, system-ui\" font-weight=\"700\" font-size=\"24\" fill=\"#EE2424\">A</text><path d=\"M0 20C-4 17 -20 7 -20 -7C-20 -15 -14 -19 -8 -19C-4 -19 -1 -16 0 -13C1 -16 4 -19 8 -19C14 -19 20 -15 20 -7C20 7 4 17 0 20Z\" transform=\"translate(2 8)\" fill=\"#EE2424\"/></g><path d=\"M166 166v11a24 8 0 0 0 48 0v-11Z\" fill=\"#1d4ed8\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"M166 155v11a24 8 0 0 0 48 0v-11Z\" fill=\"#3b82f6\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"M166 144v11a24 8 0 0 0 48 0v-11Z\" fill=\"#1d4ed8\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"M166 133v11a24 8 0 0 0 48 0v-11Z\" fill=\"#3b82f6\" stroke=\"#111\" stroke-width=\"3\"/><ellipse cx=\"190\" cy=\"133\" rx=\"24\" ry=\"8\" fill=\"#3b82f6\" stroke=\"#111\" stroke-width=\"3\"/><ellipse cx=\"190\" cy=\"133\" rx=\"14\" ry=\"4.5\" fill=\"none\" stroke=\"#fff\" stroke-width=\"2.5\" stroke-dasharray=\"7 5\"/><path d=\"M-270 214Q-140 214 -10 196Q195 148 400 196Q530 214 660 214V270H-270Z\" fill=\"url(#sr)\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M-10 210Q195 162 400 210\" fill=\"none\" stroke=\"#c26352\" stroke-width=\"4\" opacity=\".6\"/><rect x=\"113\" y=\"183\" width=\"164\" height=\"38\" rx=\"19\" fill=\"#facc15\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><g transform=\"translate(143 201) rotate(0) scale(0.5)\"><path d=\"M0 -21C4 -14 21 -3 21 7C21 14 15 19 9 19C5 19 2 17 1 15L7 24H-7L-1 15C-2 17 -5 19 -9 19C-15 19 -21 14 -21 7C-21 -3 -4 -14 0 -21Z\" fill=\"#111\" /></g><g transform=\"translate(178 203) rotate(0) scale(0.55)\"><path d=\"M0 20C-4 17 -20 7 -20 -7C-20 -15 -14 -19 -8 -19C-4 -19 -1 -16 0 -13C1 -16 4 -19 8 -19C14 -19 20 -15 20 -7C20 7 4 17 0 20Z\" fill=\"#EE2424\" /></g><g transform=\"translate(213 202) rotate(0) scale(0.5)\"><g fill=\"#111\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"><path d=\"M-4 6H4L8 23H-8Z\"/><circle cy=\"-10\" r=\"10\"/><circle cx=\"-11\" cy=\"5\" r=\"10\"/><circle cx=\"11\" cy=\"5\" r=\"10\"/></g></g><g transform=\"translate(248 202) rotate(0) scale(0.5)\"><path d=\"M0 -23L19 0L0 23L-19 0Z\" fill=\"#EE2424\" /></g><g transform=\"translate(140 86) rotate(0) scale(1.1)\"><path d=\"M0 -15L4 -4L15 0L4 4L0 15L-4 4L-15 0L-4 -4Z\" fill=\"#fde047\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><g transform=\"translate(228 52) rotate(0) scale(0.8)\"><path d=\"M0 -15L4 -4L15 0L4 4L0 15L-4 4L-15 0L-4 -4Z\" fill=\"#fde047\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><circle cx=\"56\" cy=\"70\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"350\" cy=\"60\" r=\"5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"3\"/>", "neon": "<defs><linearGradient id=\"sk\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#1e1b4b00\"/><stop offset=\"1\" stop-color=\"#1e1b4b\"/></linearGradient><linearGradient id=\"su\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fde047\"/><stop offset=\"1\" stop-color=\"#9333ea\"/></linearGradient><linearGradient id=\"gr\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#312e81\"/><stop offset=\"1\" stop-color=\"#0f172a\"/></linearGradient><clipPath id=\"sc\"><circle cx=\"195\" cy=\"150\" r=\"78\"/></clipPath></defs><rect x=\"-270\" y=\"20\" width=\"930\" height=\"180\" fill=\"url(#sk)\"/><circle cx=\"34\" cy=\"46\" r=\"2\" fill=\"#fff\"/><circle cx=\"96\" cy=\"74\" r=\"1.5\" fill=\"#fff\"/><circle cx=\"150\" cy=\"34\" r=\"2\" fill=\"#fff\"/><circle cx=\"250\" cy=\"44\" r=\"1.5\" fill=\"#fff\"/><circle cx=\"312\" cy=\"70\" r=\"2\" fill=\"#fff\"/><circle cx=\"362\" cy=\"38\" r=\"1.5\" fill=\"#fff\"/><circle cx=\"195\" cy=\"150\" r=\"78\" fill=\"url(#su)\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><g clip-path=\"url(#sc)\" fill=\"#1e1b4b\"><rect x=\"110\" y=\"152\" width=\"170\" height=\"4\"/><rect x=\"110\" y=\"164\" width=\"170\" height=\"6\"/><rect x=\"110\" y=\"178\" width=\"170\" height=\"8\"/></g><path d=\"M-20 186L44 108L108 186Z\" fill=\"#4c1d95\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M40 186L96 124L152 186Z\" fill=\"#6d28d9\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M238 186L296 116L354 186Z\" fill=\"#6d28d9\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M286 186L350 104L414 186Z\" fill=\"#4c1d95\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"-270\" y=\"186\" width=\"930\" height=\"84\" fill=\"url(#gr)\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M-270 186H660\" stroke=\"#22d3ee\" stroke-width=\"4\"/><path d=\"M-270 200H660M-270 218H660M-270 242H660\" stroke=\"#ec4899\" stroke-width=\"2\" opacity=\".8\"/><path d=\"M-205 186L-845.0 260M-155 186L-715.0 260M-105 186L-585.0 260M-55 186L-455.0 260M-5 186L-325.0 260M45 186L-195.0 260M95 186L-65.0 260M145 186L65.0 260M195 186L195.0 260M245 186L325.0 260M295 186L455.0 260M345 186L585.0 260M395 186L715.0 260M445 186L845.0 260M495 186L975.0 260M545 186L1105.0 260M595 186L1235.0 260\" stroke=\"#22d3ee\" stroke-width=\"2\" opacity=\".65\"/><g transform=\"translate(58 70) rotate(-14) scale(1)\"><rect x=\"-24\" y=\"-33\" width=\"48\" height=\"66\" rx=\"7\" fill=\"#0f172a\" stroke=\"#22d3ee\" stroke-width=\"4\"/><path d=\"M0 -16L12 0L0 16L-12 0Z\" fill=\"none\" stroke=\"#f472b6\" stroke-width=\"3\"/></g><g transform=\"translate(332 62) rotate(14) scale(1)\"><rect x=\"-24\" y=\"-33\" width=\"48\" height=\"66\" rx=\"7\" fill=\"#0f172a\" stroke=\"#f472b6\" stroke-width=\"4\"/><path d=\"M0 20C-4 17 -20 7 -20 -7C-20 -15 -14 -19 -8 -19C-4 -19 -1 -16 0 -13C1 -16 4 -19 8 -19C14 -19 20 -15 20 -7C20 7 4 17 0 20Z\" transform=\"scale(.65)\" fill=\"none\" stroke=\"#fde047\" stroke-width=\"5\"/></g>", "crown": "<defs><linearGradient id=\"gh\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fde047\"/><stop offset=\"1\" stop-color=\"#ca8a04\"/></linearGradient><linearGradient id=\"ch\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#fef08a\"/><stop offset=\"1\" stop-color=\"#eab308\"/></linearGradient></defs><rect x=\"30\" y=\"60\" width=\"17\" height=\"8\" rx=\"3\" fill=\"#ef4444\" stroke=\"#111\" stroke-width=\"3\" transform=\"rotate(-28 38 64)\"/><rect x=\"84\" y=\"104\" width=\"17\" height=\"8\" rx=\"3\" fill=\"#2563eb\" stroke=\"#111\" stroke-width=\"3\" transform=\"rotate(22 92 108)\"/><rect x=\"104\" y=\"34\" width=\"17\" height=\"8\" rx=\"3\" fill=\"#4ade80\" stroke=\"#111\" stroke-width=\"3\" transform=\"rotate(-15 112 38)\"/><rect x=\"266\" y=\"40\" width=\"17\" height=\"8\" rx=\"3\" fill=\"#ec4899\" stroke=\"#111\" stroke-width=\"3\" transform=\"rotate(35 274 44)\"/><rect x=\"300\" y=\"108\" width=\"17\" height=\"8\" rx=\"3\" fill=\"#2563eb\" stroke=\"#111\" stroke-width=\"3\" transform=\"rotate(-24 308 112)\"/><rect x=\"346\" y=\"62\" width=\"17\" height=\"8\" rx=\"3\" fill=\"#ef4444\" stroke=\"#111\" stroke-width=\"3\" transform=\"rotate(18 354 66)\"/><g transform=\"translate(58 128) rotate(0) scale(1)\"><path d=\"M0 -15L4 -4L15 0L4 4L0 15L-4 4L-15 0L-4 -4Z\" fill=\"#fde047\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><g transform=\"translate(332 140) rotate(0) scale(1)\"><path d=\"M0 -15L4 -4L15 0L4 4L0 15L-4 4L-15 0L-4 -4Z\" fill=\"#fde047\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/></g><circle cx=\"150\" cy=\"62\" r=\"6\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"246\" cy=\"88\" r=\"6\" fill=\"#fde047\" stroke=\"#111\" stroke-width=\"3\"/><path d=\"M-270 172Q-140 195 -10 170Q95 130 195 166T400 168Q530 195 660 172V270H-270Z\" fill=\"url(#gh)\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><path d=\"M-270 220Q-140 220 -10 206Q195 162 400 206Q530 220 660 220V270H-270Z\" fill=\"url(#ch)\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><g transform=\"translate(195 148) rotate(0) scale(1.15)\"><path d=\"M-52 14L-60 -28L-26 -7L0 -41L26 -7L60 -28L52 14Z\" fill=\"#facc15\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><rect x=\"-54\" y=\"11\" width=\"108\" height=\"19\" rx=\"7\" fill=\"#eab308\" stroke=\"#111\" stroke-width=\"4\" stroke-linejoin=\"round\"/><circle cx=\"0\" cy=\"-41\" r=\"7\" fill=\"#ef4444\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"-60\" cy=\"-28\" r=\"6\" fill=\"#2563eb\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"60\" cy=\"-28\" r=\"6\" fill=\"#2563eb\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"0\" cy=\"21\" r=\"4.5\" fill=\"#fff\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"-30\" cy=\"21\" r=\"4\" fill=\"#4ade80\" stroke=\"#111\" stroke-width=\"3\"/><circle cx=\"30\" cy=\"21\" r=\"4\" fill=\"#4ade80\" stroke=\"#111\" stroke-width=\"3\"/></g>"};
+            const SCENE_KEY = 'juicy_solitaire_scene_v1', CHOICES = ['waves', 'casino', 'neon', 'crown', 'none'];
+            // tab name, then waves, casino, neon, crown
+            const NAMES = {
+                en: 'Scenes|Waves|Casino|Neon|Crown', es: 'Escenas|Olas|Casino|Neón|Corona', fr: 'Décors|Vagues|Casino|Néon|Couronne',
+                de: 'Szenen|Wellen|Casino|Neon|Krone', it: 'Scene|Onde|Casinò|Neon|Corona', pt: 'Cenas|Ondas|Cassino|Neon|Coroa',
+                ja: 'シーン|波|カジノ|ネオン|王冠', ko: '장면|파도|카지노|네온|왕관', zh: '场景|波浪|赌场|霓虹|皇冠', ru: 'Сцены|Волны|Казино|Неон|Корона'
+            };
+            let choice = 'waves';
+            try { const saved = localStorage.getItem(SCENE_KEY); if (CHOICES.includes(saved)) choice = saved; } catch (err) {}
+            // the achievement that opens each scene; Waves and None are free
+            const NEEDS = { casino: 'won5', neon: 'row3', crown: 'won50' };
+            const isShut = id => Boolean(NEEDS[id]) && !meta.done.includes(NEEDS[id]);
+            const tab = document.querySelector('#collection-tabs [data-tab="scenes"]'), grid = document.getElementById('scene-grid');
+            function render() {
+                const names = NAMES[state.language].split('|');
+                tab.textContent = names[0];
+                tab.hidden = !phone.matches;
+                if (tab.hidden && tab.classList.contains('is-active')) document.getElementById('lbl-tab-shaders').click();
+                grid.innerHTML = CHOICES.map((id, i) => {
+                    // thumbnails need their own gradient ids, or they clash with the one on the Play page
+                    const art = id === 'none' ? '' : `<svg viewBox="0 0 390 260">${ART[id].replace(/id="(\w+)"/g, 'id="t-$1"').replace(/url\(#(\w+)\)/g, 'url(#t-$1)')}</svg>`;
+                    return `<button type="button" data-scene="${id}" class="shader-option${isShut(id) ? ' is-locked' : ''}${id === (isShut(choice) ? 'waves' : choice) ? ' is-selected' : ''}">
+                        <span class="shader-swatch">${art || '<span class="scene-none">⊘</span>'}${isShut(id) ? '<span class="scene-lock">🔒</span>' : ''}</span><span>${id === 'none' ? tr().presetNames.off : names[i + 1]}</span>
+                        ${isShut(id) ? `<span style="font-size:0.65rem;line-height:1.2">${achHow(NEEDS[id])}</span>` : ''}</button>`;
+                }).join('');
+            }
+            grid.addEventListener('click', e => {
+                const btn = e.target.closest('[data-scene]');
+                if (!btn) return;
+                SoundFX.pickup();
+                if (isShut(btn.dataset.scene)) { const need = NEEDS[btn.dataset.scene]; showToast(`🏆 ${achName(need)}: ${achHow(need)}`); return; }
+                choice = btn.dataset.scene;
+                try { localStorage.setItem(SCENE_KEY, choice); } catch (err) {}
+                render();
+            });
+            tab.addEventListener('click', render); // picks up a newly earned crown
+            window.renderScenes = render;
+            const phone = matchMedia('(pointer: coarse) and (orientation: portrait) and (max-width: 600px)');
+            phone.addEventListener('change', render);
+            const box = document.createElement('div');
+            box.id = 'home-scene'; box.setAttribute('aria-hidden', 'true');
+            menuScreen.prepend(box);
+            const home = document.getElementById('view-home'), nav = document.getElementById('menu-nav');
+            let shown = '';
+            function update() {
+                box.style.display = 'none';
+                if (!phone.matches || !home.classList.contains('is-active')) return;
+                // Only the free space under the last button, so the art never covers anything
+                const floor = nav.getBoundingClientRect().top;
+                const used = Math.max(0, ...[...home.querySelectorAll('button')].map(el => el.getBoundingClientRect().bottom));
+                const height = Math.min(window.innerWidth * 2 / 3, floor - used - 8);
+                if (height < 110) return;
+                const name = isShut(choice) ? 'waves' : choice;
+                if (name === 'none') return;
+                if (name !== shown) box.innerHTML = `<svg viewBox="0 0 390 260" preserveAspectRatio="xMidYMax meet">${ART[shown = name]}</svg>`;
+                box.style.bottom = `${window.innerHeight - floor}px`;
+                box.style.height = `${height}px`;
+                box.style.display = 'block';
+            }
+            const later = () => requestAnimationFrame(update);
+            new MutationObserver(later).observe(menuScreen, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
+            window.addEventListener('resize', later);
+            document.fonts?.ready.then(later);
+            later();
+            render();
+            return { update };
         })();
 
         // Boot app icon, language grid, board, shaders, and start on the Menu Screen
@@ -5785,7 +5985,7 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
         /* PREVIEW TABLE: a little sample scene showing the chosen background, card back, edges and shader */
         (() => {
             const box = document.createElement('canvas'), ctx = box.getContext('2d');
-            box.id = 'collection-preview'; box.setAttribute('aria-label', 'Preview of your table');
+            box.id = 'collection-preview'; box.setAttribute('aria-label', tr().preview);
             document.getElementById('collection-tabs').before(box);
             const scene = document.createElement('canvas'), c = scene.getContext('2d');
             const glc = document.createElement('canvas'), gl = glc.getContext('webgl');
@@ -5856,8 +6056,7 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
                     const k = Math.max(W / table.naturalWidth, H / table.naturalHeight), tw = table.naturalWidth * k, th = table.naturalHeight * k;
                     c.drawImage(table, (W - tw) / 2, (H - th) / 2, tw, th);
                 }
-                c.fillStyle = table ? 'transparent' : 'rgba(255,255,255,0.07)';
-                for (let y = 8; y < H; y += 16) for (let x = 8; x < W; x += 16) { c.beginPath(); c.arc(x, y, 1.6, 0, 7); c.fill(); }
+                if (!table) drawSpecks(c, W, H);
                 const w = Math.min(H * 0.52, W * 0.17), top = (H - w * 1.4) / 2, step = (W - w) / 4.4, x0 = step * 0.2;
                 card(x0, top, w, -0.09, null);
                 [['A', '♥'], ['K', '♠'], ['Q', '♦'], ['J', '♣']].forEach((f, i) => card(x0 + step * (i + 1), top + Math.abs(i - 1.5) * 4, w, (i - 1.5) * 0.06, f));
@@ -5890,18 +6089,35 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
             ['shader-grid', 'bg-grid', 'back-grid', 'ach-list'].forEach(id => {
                 const grid = document.getElementById(id), pager = document.createElement('div');
                 pager.className = 'pager';
-                pager.innerHTML = '<button type="button" class="chunky-btn" aria-label="Previous page">‹</button><span></span><button type="button" class="chunky-btn" aria-label="Next page">›</button>';
+                pager.innerHTML = '<button type="button" class="chunky-btn" data-pg="prev" aria-label="Previous page">‹</button><span></span><button type="button" class="chunky-btn" data-pg="next" aria-label="Next page">›</button>';
                 if (id === 'ach-list') grid.before(pager); else grid.parentElement.prepend(pager); // above the grid, so its height never moves the arrows
                 const [prev, next] = pager.querySelectorAll('button'), label = pager.querySelector('span');
+                prev.setAttribute('aria-label', tr().prev); next.setAttribute('aria-label', tr().next);
                 let page = 0, tallest = 0, swipe = null;
                 const per = id === 'ach-list' ? 6 : PER_PAGE;
                 const show = () => {
                     const pages = Math.max(1, Math.ceil(grid.children.length / per));
                     page = (page + pages) % pages;
                     [...grid.children].forEach((el, i) => { el.style.display = Math.floor(i / per) === page ? '' : 'none'; });
-                    label.textContent = matchMedia('(pointer: coarse)').matches
-                        ? Array.from({ length: pages }, (_, i) => i === page ? '●' : '○').join(' ')
-                        : `${page + 1} / ${pages}`;
+                    const touch = matchMedia('(pointer: coarse)').matches;
+                    label.classList.toggle('page-dots', touch);
+                    if (!touch) label.textContent = `${page + 1} / ${pages}`;
+                    else {
+                        // keep the same dots between pages so the yellow pill can slide
+                        if (label.children.length !== pages) label.replaceChildren(...Array.from({ length: pages }, () => document.createElement('i')));
+                        // long lists show a window of 7 dots that slides along, shrinking toward any hidden pages
+                        const SHOWN = 7, start = Math.max(0, Math.min(page - 3, pages - SHOWN));
+                        [...label.children].forEach((dot, i) => {
+                            const at = i - start, out = at < 0 || at >= SHOWN;
+                            const left = start > 0 ? at : 9, right = start + SHOWN < pages ? SHOWN - 1 - at : 9;
+                            const edge = Math.min(left, right);
+                            dot.classList.toggle('is-current', i === page);
+                            dot.classList.toggle('is-out', out);
+                            dot.classList.toggle('is-tiny', !out && edge === 0);
+                            dot.classList.toggle('is-small', !out && edge === 1);
+                        });
+                        label.setAttribute('aria-label', `${page + 1} / ${pages}`);
+                    }
                     // hold the tallest page's height so the swipe area doesn't shrink
                     tallest = Math.max(tallest, grid.offsetHeight);
                     if (tallest) grid.style.minHeight = `${tallest}px`;
@@ -5913,22 +6129,53 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
 
                 const area = grid.parentElement;
                 area.classList.add('swipe-area');
+                // While dragging, a copy of the neighbouring page rides alongside the current one
+                let ghost = null, side = 0, settling = false;
+                const pageCount = () => Math.ceil(grid.children.length / per);
+                const span = () => grid.offsetWidth + 16;
+                const dropGhost = () => { ghost?.remove(); ghost = null; side = 0; };
+                const place = dx => {
+                    grid.style.transform = `translateX(${dx}px)`;
+                    if (ghost) ghost.style.transform = `translateX(${dx + side * span()}px)`;
+                };
+                const makeGhost = wanted => {
+                    if (wanted === side) return;
+                    dropGhost();
+                    if (!wanted || pageCount() < 2) return;
+                    side = wanted;
+                    const at = (page + side + pageCount()) % pageCount();
+                    ghost = grid.cloneNode(true); // same id, so it is styled like the real grid
+                    ghost.setAttribute('aria-hidden', 'true');
+                    [...ghost.children].forEach((el, i) => { el.style.display = Math.floor(i / per) === at ? '' : 'none'; });
+                    Object.assign(ghost.style, { position: 'absolute', left: `${grid.offsetLeft}px`, top: `${grid.offsetTop}px`,
+                        width: `${grid.offsetWidth}px`, margin: '0', pointerEvents: 'none' });
+                    area.append(ghost);
+                };
+                area.style.position = 'relative';
                 area.addEventListener('touchstart', e => {
-                    swipe = e.target.closest('input') || e.touches.length > 1 ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0 };
+                    swipe = settling || e.target.closest('input') || e.touches.length > 1 ? null : { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0 };
                 }, { passive: true });
                 area.addEventListener('touchmove', e => {
                     if (!swipe) return;
                     const dx = e.touches[0].clientX - swipe.x;
-                    if (Math.abs(dx) < Math.abs(e.touches[0].clientY - swipe.y)) return;
-                    swipe.dx = dx; grid.style.transform = `translateX(${dx}px)`; // page follows the finger
+                    if (!ghost && Math.abs(dx) < Math.abs(e.touches[0].clientY - swipe.y)) return;
+                    swipe.dx = dx; makeGhost(Math.sign(-dx)); place(dx); // both pages follow the finger
                 }, { passive: true });
                 const release = () => {
                     if (!swipe) return;
                     const { dx } = swipe; swipe = null;
-                    grid.style.transform = '';
-                    if (Math.abs(dx) < 50) return;
-                    page += dx < 0 ? 1 : -1; show(); SoundFX.pickup();
-                    grid.animate?.([{ transform: `translateX(${dx < 0 ? 60 : -60}px)`, opacity: 0.3 }, { transform: 'none', opacity: 1 }], { duration: 160, easing: 'ease-out' });
+                    const turn = Math.abs(dx) >= 50 && ghost, to = turn ? -side * span() : 0;
+                    const finish = () => {
+                        const step = turn ? side : 0;
+                        dropGhost(); grid.style.transform = ''; settling = false;
+                        if (step) { page += step; show(); SoundFX.pickup(); }
+                    };
+                    if (!ghost || !grid.animate) { finish(); return; }
+                    settling = true;
+                    const slide = (el, from, end) => el.animate([{ transform: `translateX(${from}px)` }, { transform: `translateX(${end}px)` }],
+                        { duration: 220, easing: 'ease-out', fill: 'forwards' });
+                    const moves = [slide(grid, dx, to), slide(ghost, dx + side * span(), to + side * span())];
+                    moves[0].onfinish = () => { finish(); moves.forEach(m => m.cancel()); };
                 };
                 area.addEventListener('touchend', release);
                 area.addEventListener('touchcancel', release);
@@ -5962,9 +6209,8 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
         if (ok) { ShaderPipeline.refreshCards(); AppIconGen.inject(); JuiceFX.resize(); }
         return ok;
     }, true);
-    await check('Styles', () => !!window.tailwind, true);
     await check('Game', () => !window.bootErrors.length, true);
-    if (cardBack === 'back_realistic') { bar.max = 7; await check('Card art', () => RealArt.preload()); }
+    if (cardBack === 'back_realistic') { bar.max = 6; await check('Card art', () => RealArt.preload()); }
     await check('Saving', () => { localStorage.setItem('boot-test', '1'); localStorage.removeItem('boot-test'); return true; });
     await check('Sound', () => !!(window.AudioContext || window.webkitAudioContext));
     await check('Visual effects', () => !!document.createElement('canvas').getContext('webgl'));
@@ -6017,20 +6263,29 @@ float keep=max(smoothstep(0.55,0.8,y),max(smoothstep(0.2,0.08,y),smoothstep(0.15
     const button = document.createElement('button');
     button.id = 'btn-toggle-music';
     button.className = 'menu-tile is-row';
-    button.innerHTML = '<span class="tile-icon" aria-hidden="true">🎵</span><span class="tile-label">Music</span><span class="menu-badge"></span>';
+    button.innerHTML = '<span class="tile-icon"><svg class="music-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.5V5.5l11-2.5v12"></path><path d="M9 9.5 20 7"></path><ellipse cx="6" cy="17.5" rx="3" ry="2.6" fill="currentColor"></ellipse><ellipse cx="17" cy="15" rx="3" ry="2.6" fill="currentColor"></ellipse></svg><svg class="music-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 17.5V5.5l11-2.5v12"></path><path d="M9 9.5 20 7"></path><ellipse cx="6" cy="17.5" rx="3" ry="2.6" fill="currentColor"></ellipse><ellipse cx="17" cy="15" rx="3" ry="2.6" fill="currentColor"></ellipse><path d="M3 3l18 18"></path></svg></span><span class="tile-label">Music</span><span class="menu-badge"></span>';
     const show = () => {
         const badge = button.querySelector('.menu-badge');
-        badge.textContent = on ? 'ON' : 'OFF';
+        badge.textContent = on ? tr().on : tr().off;
+        button.querySelector('.tile-label').textContent = tr().music;
+        credit.textContent = tr().musicBy.replace('{a}', 'KXLT (Alenia Studios)');
         badge.classList.toggle('is-on', on);
+        button.querySelector('.music-on').style.display = on ? '' : 'none';
+        button.querySelector('.music-off').style.display = on ? 'none' : '';
     };
-    show();
     document.getElementById('btn-toggle-sound').after(button);
+    const credit = document.createElement('p');
+    credit.id = 'music-credit';
+    credit.style.cssText = 'grid-column:1/-1;width:100%;margin:16px 0 8px;text-align:center;font-size:13px;font-weight:600;opacity:.7';
+    document.getElementById('view-settings').append(credit); // last thing on the Settings page
+    show();
+    window.refreshMusicLabels = show;
     button.addEventListener('click', () => {
         on = !on;
         try { localStorage.setItem('juicy-music', on ? 'on' : 'off'); } catch (e) {}
         show();
         if (on) play(); else audio.pause();
-        showToast(on ? 'Music on' : 'Music off');
+        showToast(on ? tr().musicOn : tr().musicOff);
     });
 
     // Browsers only allow sound after the player has touched the page
